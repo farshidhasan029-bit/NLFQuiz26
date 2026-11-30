@@ -44,4 +44,9 @@ export const clientEventValidators = {
   [EVENTS.MANAGER.GET_PLAYER_EVALUATION]: gameMessageValidator.extend({
     playerId: z.string().min(1),
   }),
+  [EVENTS.PLAYER.SEND_REACTION]: gameMessageValidator.extend({
+    emoji: z.string().max(8),
+  }),
+  [EVENTS.MANAGER.PAUSE_GAME]: gameMessageValidator,
+  [EVENTS.MANAGER.RESUME_GAME]: gameMessageValidator,
 }

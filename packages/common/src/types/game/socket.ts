@@ -90,10 +90,17 @@ export interface ServerToClientEvents {
     gameId: string
     gameMode: QuizzMode
     detectScreenSplit?: boolean
+    antiCheatMode?: "kick" | "penalty"
+    antiCheatPenaltyPoints?: number
     hidePlayerResults?: boolean
     status: { name: Status; data: StatusDataMap[Status] }
     player: { username: string; points: number }
     currentQuestion: GameUpdateQuestion | null
+  }) => void
+  [EVENTS.PLAYER.CHEATING_PENALTY]: (_data: {
+    penaltyPoints: number
+    currentPoints: number
+    reason?: string
   }) => void
   [EVENTS.PLAYER.UPDATE_LEADERBOARD]: (_data: { leaderboard: Player[] }) => void
   [EVENTS.PLAYER.RESULTS_EVALUATION]: (_data: {
@@ -139,6 +146,28 @@ export interface ServerToClientEvents {
   [EVENTS.MANAGER.PLAYER_EVALUATION]: (_data: {
     playerId: string
     evaluation: PlayerFullEvaluation | null
+  }) => void
+  [EVENTS.MANAGER.PLAYER_CHEAT_DETECTED]: (_data: {
+    playerId: string
+    username: string
+    reason: string
+  }) => void
+  [EVENTS.MANAGER.PLAYER_PENALIZED]: (_data: {
+    playerId: string
+    username: string
+    penaltyPoints: number
+    currentPoints: number
+    reason?: string
+  }) => void
+  [EVENTS.MANAGER.DUPLICATE_DEVICE_SUBMIT]: (_data: {
+    deviceId: string
+    firstUsername: string
+    duplicateUsername: string
+  }) => void
+  [EVENTS.GAME.REACTION]: (_data: {
+    id: string
+    emoji: string
+    x: number
   }) => void
 }
 

@@ -429,13 +429,10 @@ export class RoundManager {
 
   getSelfPacedPayload() {
     return {
+      subject: this.opts.quizz.subject,
       questions: this.sanitizedQuestions,
       totalQuestions: this.sanitizedQuestions.length,
-      gameMode: this.opts.quizz.gameMode,
       detectScreenSplit: this.opts.getSettings().detectScreenSplit,
-      antiCheatMode: this.opts.getSettings().antiCheatMode ?? "kick",
-      antiCheatPenaltyPoints:
-        this.opts.getSettings().antiCheatPenaltyPoints ?? 500,
       hidePlayerResults: this.opts.getSettings().hidePlayerResults,
     }
   }
@@ -468,7 +465,7 @@ export class RoundManager {
         answeredCount: state.answers.size,
         skippedCount: state.skipped.size,
         totalQuestions: this.sanitizedQuestions.length,
-        finished: state.finished,
+        completed: state.finished,
       })
   }
 

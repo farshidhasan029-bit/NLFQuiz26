@@ -1002,8 +1002,9 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     // Alice queries the host to see her result and evaluation
     game.requestPlayerResults(alice)
     const requestUpdate = fake.lastEvent(manager.id, EVENTS.MANAGER.RESULT_REQUESTS_UPDATE)
-    expect(requestUpdate?.data).toHaveLength(1)
-    expect(requestUpdate?.data[0]).toMatchObject({
+    const requestUpdateData = requestUpdate?.data as Array<{ playerId: string; username: string }> | undefined
+    expect(requestUpdateData).toHaveLength(1)
+    expect(requestUpdateData?.[0]).toMatchObject({
       playerId: alice.id,
       username: "Alice",
     })
@@ -1011,7 +1012,8 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     // Host approves Alice's request
     game.respondResultRequest(manager, { playerId: alice.id, approved: true })
     const aliceEvaluation = fake.lastEvent(alice.id, EVENTS.PLAYER.RESULTS_EVALUATION)
-    expect(aliceEvaluation?.data).toMatchObject({
+    const aliceEvalData = aliceEvaluation?.data as { approved: boolean; evaluation: { username: string; totalQuestions: number; rank: number; questions: unknown[] } } | undefined
+    expect(aliceEvalData).toMatchObject({
       approved: true,
       evaluation: {
         username: "Alice",
@@ -1019,7 +1021,7 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
         rank: 1,
       },
     })
-    expect(aliceEvaluation?.data.evaluation.questions).toHaveLength(2)
+    expect(aliceEvalData?.evaluation.questions).toHaveLength(2)
 
     // Bob queries the host and host denies
     game.requestPlayerResults(bob)
@@ -1038,10 +1040,9 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
       setup(quizz, ["Alice"], {
         selfPaced: true,
         autoAdvance: {
-          enabled: true,
-          timeLimit: 0,
+          enable: true,
+          responsesDelay: 0,
           leaderboardDelay: 0,
-          revealDelay: 0,
         },
       })
 
@@ -1064,13 +1065,14 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
 
     // Bob should immediately receive active status SELF_PACED_QUIZ with questions
     const bobJoinEvent = lastEvent(bob.id, EVENTS.GAME.SUCCESS_JOIN)
-    expect(bobJoinEvent?.data).toMatchObject({
+    const bobJoinData = bobJoinEvent?.data as { username: string; status: { name: string; data: { questions: unknown[] } } } | undefined
+    expect(bobJoinData).toMatchObject({
       username: "Bob",
       status: {
         name: STATUS.SELF_PACED_QUIZ,
       },
     })
-    expect(bobJoinEvent?.data.status.data.questions).toHaveLength(2)
+    expect(bobJoinData?.status.data.questions).toHaveLength(2)
 
     // Both Alice and Bob answer and submit questions smoothly without host
     game.selectAnswer(alice, [0], 0)
@@ -1094,6 +1096,7 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
       managerNew.id,
       EVENTS.MANAGER.SUCCESS_RECONNECT,
     )
-    expect(hostReconnectEvent?.data.status.name).toBe(STATUS.FINISHED)
+    const hostReconnectData = hostReconnectEvent?.data as { status: { name: string } } | undefined
+    expect(hostReconnectData?.status.name).toBe(STATUS.FINISHED)
   })
 })

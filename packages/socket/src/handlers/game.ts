@@ -125,9 +125,9 @@ export const gameSocketHandlers = ({ io, socket }: SocketContext) => {
     ),
   )
 
-  socket.on(EVENTS.PLAYER.SKIP_QUESTION, ({ gameId, data }) =>
+  socket.on(EVENTS.PLAYER.SKIP_QUESTION, ({ gameId, questionIndex }) =>
     withPlayerGame(gameId, socket, (game) =>
-      game.skipQuestion(socket, data.questionIndex),
+      game.skipQuestion(socket, questionIndex),
     ),
   )
 

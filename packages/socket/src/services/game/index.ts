@@ -398,9 +398,9 @@ class Game {
 
     // Update manager player list
     this.io.to(this._manager.id).emit(EVENTS.MANAGER.PLAYER_UPDATED, {
-      id: playerId,
-      points: player.points,
-      username: player.username,
+      previousId: playerId,
+      player,
+      timedOut: false,
     })
   }
 

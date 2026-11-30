@@ -52,6 +52,8 @@ export interface CommonStatusDataMap {
     options?: QuestionOptions
     answersOnly: boolean
     detectScreenSplit?: boolean
+    antiCheatMode?: "kick" | "penalty"
+    antiCheatPenaltyPoints?: number
   }
   SHOW_RESULT: {
     correct: boolean
