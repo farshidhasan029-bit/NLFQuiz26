@@ -208,6 +208,11 @@ class Game {
 
   join(socket: Socket, username?: string, deviceId?: string): string | null {
     const clientId = getClientId(socket)
+
+    if (this.round.isFinished()) {
+      return "errors:game.notFound"
+    }
+
     if (this.isExpelled(clientId, deviceId)) {
       return "errors:game.expelledForCheating"
     }
