@@ -200,7 +200,7 @@ const ConfigBackup = () => {
       <div className="rounded-xl border p-4 flex flex-col gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           <Download className="size-4 text-primary shrink-0" />
-          <h3 className="text-sm font-semibold">{t("manager:backup.exportTitle")}</h3>
+          <h3 className="text-sm font-bold text-primary">{t("manager:backup.exportTitle")}</h3>
           <span className="ml-auto rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary tracking-wide uppercase">
             PDF
           </span>
