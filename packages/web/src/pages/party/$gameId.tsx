@@ -30,6 +30,7 @@ const PlayerGamePage = () => {
   const { setQuestionStates } = useQuestionStore()
   const { t } = useTranslation()
   const syncedRef = useRef(false)
+  const lastReconnectRef = useRef(0)
 
   useSocketConnection()
   useWakeLock()
@@ -81,6 +82,11 @@ const PlayerGamePage = () => {
           navigate({ to: "/" })
           return
         }
+
+        // Debounce: visibilitychange + focus both fire on mobile return — only emit once per 300ms
+        const now = Date.now()
+        if (now - lastReconnectRef.current < 300) return
+        lastReconnectRef.current = now
 
         if (!socket.connected) {
           socket.connect()
