@@ -59,7 +59,7 @@ class Registry {
   }
 
   markGameAsEmpty(game: Game): void {
-    if (game.players.length > 0) {
+    if ((game.players?.length ?? 0) > 0) {
       return
     }
 
