@@ -28,11 +28,12 @@ const Reconnect = () => {
   })
 
   const errorStatus = error instanceof ApiError ? error.status : null
-  // A locked game still exists: a player already seated in it can come back
-  const gameExists = Boolean(data) || errorStatus === StatusCodes.FORBIDDEN
+  // Only show Reconnect if the game is openly accessible (not locked, not gone)
+  const gameExists = Boolean(data)
 
   useEffect(() => {
-    if (errorStatus === StatusCodes.NOT_FOUND) {
+    // Clear saved game for both "not found" and "locked" — locked game is inaccessible
+    if (errorStatus === StatusCodes.NOT_FOUND || errorStatus === StatusCodes.FORBIDDEN) {
       clearSavedGame()
     }
   }, [errorStatus])
