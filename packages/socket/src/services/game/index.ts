@@ -541,10 +541,9 @@ class Game {
       }
 
     if (this.round.isFinished()) {
-      status = this.lastBroadcastStatus ?? {
-        name: STATUS.FINISHED,
-        data: { subject: this.quizzSubject, top: [] },
-      }
+      // Game is already over — boot reconnecting player back to home page
+      socket.emit(EVENTS.GAME.RESET, "errors:game.notFound")
+      return
     } else if (this.round.isPlayerFinished(socket.id)) {
       status = {
         name: STATUS.WAIT,

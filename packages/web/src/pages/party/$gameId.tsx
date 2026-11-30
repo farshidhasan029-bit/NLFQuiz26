@@ -165,6 +165,9 @@ const PlayerGamePage = () => {
       // Clear submitted flag when game is fully over
       if (name === STATUS.FINISHED && gameIdParam) {
         localStorage.removeItem(`quiz_submitted_${gameIdParam}`)
+        // Clear game session so Reconnect card never reappears for a finished game
+        localStorage.removeItem("game_pin")
+        localStorage.removeItem("game_id")
         // Don't clear eval_status/eval_data here — player may still want to view their evaluation
       }
       // Clear answered flag when question phase ends (new question or reveal)
