@@ -96,6 +96,11 @@ export const useAntiCheat = ({
       const reason = pendingViolationRef.current
       if (!reason || !socket.connected) return
       if (!currentlyGuarded()) { pendingViolationRef.current = null; return }
+      // In kick mode, never re-send if already reported once
+      if (modeRef.current !== "penalty" && reportedRef.current) {
+        pendingViolationRef.current = null
+        return
+      }
       pendingViolationRef.current = null
       socket.emit(EVENTS.PLAYER.CHEATING_DETECTED, { gameId: gameIdRef.current, reason })
     }
