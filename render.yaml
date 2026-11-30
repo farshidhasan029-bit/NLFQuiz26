@@ -8,6 +8,8 @@ services:
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: APP_URL
+        value: https://nlfquiz26.onrender.com
     disk:
       name: nlfquiz-data
       mountPath: /app/config
