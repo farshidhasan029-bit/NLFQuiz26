@@ -20,6 +20,8 @@ interface PlayerProgress {
   skippedCount: number
   totalQuestions: number
   completed: boolean
+  connected?: boolean
+  timedOut?: boolean
 }
 
 const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
@@ -38,6 +40,8 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
         skippedCount: 0,
         totalQuestions: totalQuestions || questions.length,
         completed: false,
+        connected: p.connected ?? true,
+        timedOut: false,
       })
     }
     return init
@@ -49,7 +53,88 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
     (data: PlayerProgress) => {
       setProgressMap((prev) => {
         const next = new Map(prev)
-        next.set(data.playerId, data)
+        let prevConnected = true
+        let prevTimedOut = false
+        for (const [key, val] of next.entries()) {
+          if (val.username === data.username && key !== data.playerId) {
+            prevConnected = val.connected ?? true
+            prevTimedOut = val.timedOut ?? false
+            next.delete(key)
+          } else if (key === data.playerId) {
+            prevConnected = val.connected ?? true
+            prevTimedOut = val.timedOut ?? false
+          }
+        }
+        next.set(data.playerId, {
+          ...data,
+          connected: data.connected ?? prevConnected,
+          timedOut: data.timedOut ?? prevTimedOut,
+        })
+        return next
+      })
+    },
+    [socket],
+  )
+
+  useEvent(
+    EVENTS.MANAGER.PLAYER_UPDATED,
+    ({ previousId, player, timedOut }) => {
+      setProgressMap((prev) => {
+        const next = new Map(prev)
+        const existing = next.get(previousId) ?? next.get(player.id)
+        if (previousId !== player.id) {
+          next.delete(previousId)
+        }
+        for (const [key, val] of next.entries()) {
+          if (val.username === player.username && key !== player.id) {
+            next.delete(key)
+          }
+        }
+        next.set(player.id, {
+          playerId: player.id,
+          username: player.username,
+          answeredCount: existing?.answeredCount ?? 0,
+          skippedCount: existing?.skippedCount ?? 0,
+          totalQuestions: existing?.totalQuestions ?? (totalQuestions || questions.length),
+          completed: existing?.completed ?? false,
+          connected: player.connected,
+          timedOut: !player.connected && timedOut,
+        })
+        return next
+      })
+    },
+    [socket],
+  )
+
+  useEvent(
+    EVENTS.MANAGER.NEW_PLAYER,
+    (player) => {
+      setProgressMap((prev) => {
+        const next = new Map(prev)
+        if (!next.has(player.id)) {
+          next.set(player.id, {
+            playerId: player.id,
+            username: player.username,
+            answeredCount: 0,
+            skippedCount: 0,
+            totalQuestions: totalQuestions || questions.length,
+            completed: false,
+            connected: player.connected ?? true,
+            timedOut: false,
+          })
+        }
+        return next
+      })
+    },
+    [socket],
+  )
+
+  useEvent(
+    EVENTS.MANAGER.REMOVE_PLAYER,
+    (playerId: string) => {
+      setProgressMap((prev) => {
+        const next = new Map(prev)
+        next.delete(playerId)
         return next
       })
     },
@@ -230,8 +315,36 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                 </div>
               </div>
 
-              <div className="mt-3 text-right text-xs font-black text-white/50">
-                {percent}%
+              <div className="mt-3 flex items-center justify-between text-xs font-bold">
+                <span
+                  className={clsx(
+                    "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5",
+                    prog.connected !== false
+                      ? "bg-emerald-500/15 text-emerald-300"
+                      : prog.timedOut
+                        ? "bg-amber-500/15 text-amber-300 animate-pulse"
+                        : "bg-red-500/15 text-red-300",
+                  )}
+                >
+                  <span
+                    className={clsx(
+                      "size-1.5 rounded-full",
+                      prog.connected !== false
+                        ? "bg-emerald-400"
+                        : prog.timedOut
+                          ? "bg-amber-400"
+                          : "bg-red-400",
+                    )}
+                  />
+                  <span>
+                    {prog.connected !== false
+                      ? t("game:statusConnected", "Connected")
+                      : prog.timedOut
+                        ? t("game:statusReconnecting", "Reconnecting...")
+                        : t("game:statusDisconnected", "Disconnected")}
+                  </span>
+                </span>
+                <span className="font-black text-white/50">{percent}%</span>
               </div>
             </div>
           )

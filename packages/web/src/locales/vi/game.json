@@ -183,5 +183,8 @@
   "someQuestionsRemainDesc": "Bạn đã trả lời {{answered}} trên {{total}} câu hỏi (còn lại {{remain}} câu).",
   "jumpToUnansweredBtn": "Xem lại câu chưa trả lời",
   "quizSubmittedTitle": "Đã nộp bài kiểm tra!",
-  "tapPlayerIconForEval": "Chạm vào biểu tượng người chơi để xem đánh giá"
+  "tapPlayerIconForEval": "Chạm vào biểu tượng người chơi để xem đánh giá",
+  "statusConnected": "Connected",
+  "statusReconnecting": "Reconnecting...",
+  "statusDisconnected": "Disconnected"
 }

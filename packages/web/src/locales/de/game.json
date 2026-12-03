@@ -183,5 +183,8 @@
   "someQuestionsRemainDesc": "Du hast {{answered}} von {{total}} Fragen beantwortet ({{remain}} verbleibend).",
   "jumpToUnansweredBtn": "Unbeantwortete überprüfen",
   "quizSubmittedTitle": "Quiz eingereicht!",
-  "tapPlayerIconForEval": "Spieler-Symbol antippen, um die Auswertung zu sehen"
+  "tapPlayerIconForEval": "Spieler-Symbol antippen, um die Auswertung zu sehen",
+  "statusConnected": "Connected",
+  "statusReconnecting": "Reconnecting...",
+  "statusDisconnected": "Disconnected"
 }

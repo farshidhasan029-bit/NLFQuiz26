@@ -183,5 +183,8 @@
   "someQuestionsRemainDesc": "You have answered {{answered}} of {{total}} questions ({{remain}} remaining).",
   "jumpToUnansweredBtn": "Review Unanswered",
   "quizSubmittedTitle": "Quiz Submitted!",
-  "tapPlayerIconForEval": "Tap player icon to view evaluation"
+  "tapPlayerIconForEval": "Tap player icon to view evaluation",
+  "statusConnected": "Connected",
+  "statusReconnecting": "Reconnecting...",
+  "statusDisconnected": "Disconnected"
 }
