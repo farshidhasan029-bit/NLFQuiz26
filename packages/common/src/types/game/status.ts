@@ -30,6 +30,7 @@ export interface CommonStatusDataMap {
     totalQuestions: number
     detectScreenSplit?: boolean
     hidePlayerResults?: boolean
+    savedAnswers?: Record<number, number[]>
   }
   SHOW_START: { time: number; subject: string }
   SHOW_PREPARED: {

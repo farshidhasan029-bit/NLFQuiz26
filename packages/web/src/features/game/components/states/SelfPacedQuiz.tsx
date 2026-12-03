@@ -24,19 +24,46 @@ import {
   Send,
 } from "lucide-react"
 import { AlertDialog as RadixAlertDialog } from "radix-ui"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
 interface Props {
   data: CommonStatusDataMap["SELF_PACED_QUIZ"]
 }
 
-const SelfPacedQuiz = ({ data: { questions } }: Props) => {
+const SelfPacedQuiz = ({ data: { questions, savedAnswers } }: Props) => {
   const { socket } = useSocket()
   const { gameId } = usePlayerStore()
   const { t } = useTranslation()
 
-  const [answers, setAnswers] = useState<Map<number, number[]>>(new Map())
+  const [answers, setAnswers] = useState<Map<number, number[]>>(() => {
+    const init = new Map<number, number[]>()
+    if (savedAnswers) {
+      for (const [key, val] of Object.entries(savedAnswers)) {
+        const idx = Number(key)
+        if (!Number.isNaN(idx) && Array.isArray(val)) {
+          init.set(idx, val)
+        }
+      }
+    }
+    return init
+  })
+
+  useEffect(() => {
+    if (!savedAnswers) return
+    setAnswers((prev) => {
+      const next = new Map(prev)
+      let changed = false
+      for (const [key, val] of Object.entries(savedAnswers)) {
+        const idx = Number(key)
+        if (!Number.isNaN(idx) && Array.isArray(val) && !next.has(idx)) {
+          next.set(idx, val)
+          changed = true
+        }
+      }
+      return changed ? next : prev
+    })
+  }, [savedAnswers])
   const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(() => {
     if (typeof localStorage !== "undefined" && gameId) {

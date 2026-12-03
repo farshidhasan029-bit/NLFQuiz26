@@ -1167,6 +1167,18 @@ export class RoundManager {
     }
   }
 
+  getPlayerSavedAnswers(playerId: string): Record<number, number[]> {
+    const state = this.playerPacedMap.get(playerId)
+    if (!state) {
+      return {}
+    }
+    const result: Record<number, number[]> = {}
+    for (const [qIdx, ans] of state.answers.entries()) {
+      result[qIdx] = ans
+    }
+    return result
+  }
+
   endIfEveryoneAnswered(): void {
     if (this.opts.getSettings().selfPaced) {
       return

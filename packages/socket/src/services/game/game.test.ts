@@ -1139,4 +1139,41 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     expect(lastStatus(manager.id)?.name).toBe(STATUS.FINISHED)
     expect(lastStatus(alice.id)?.name).toBe(STATUS.FINISHED)
   })
+
+  it("restores savedAnswers when a self-paced participant disconnects and reconnects", async () => {
+    const q1 = createQuestion({ solutions: [1] })
+    const q2 = createQuestion({ solutions: [2] })
+    const quizz = createQuizz([q1, q2])
+    const { game, manager, sockets, createSocket, lastEvent } = setup(
+      quizz,
+      ["Alice", "Bob"],
+      { selfPaced: true },
+    )
+
+    const [alice] = sockets
+
+    void game.start(manager)
+    await vi.advanceTimersByTimeAsync(6000)
+
+    // Alice answers question 0
+    game.selectAnswer(alice, [1], 0)
+
+    // Alice disconnects and reconnects with a new socket
+    game.setPlayerDisconnected(alice.id)
+    const aliceNew = createSocket("alice-reconnected", alice.id)
+    game.reconnect(aliceNew)
+
+    const reconnectEvent = lastEvent(aliceNew.id, EVENTS.PLAYER.SUCCESS_RECONNECT)
+    const reconnectData = reconnectEvent?.data as
+      | {
+          status: {
+            name: string
+            data: { savedAnswers?: Record<number, number[]> }
+          }
+        }
+      | undefined
+
+    expect(reconnectData?.status.name).toBe(STATUS.SELF_PACED_QUIZ)
+    expect(reconnectData?.status.data.savedAnswers).toEqual({ 0: [1] })
+  })
 })

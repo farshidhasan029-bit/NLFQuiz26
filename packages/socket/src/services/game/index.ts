@@ -554,6 +554,14 @@ class Game {
         name: STATUS.WAIT,
         data: { text: "game:quizSubmittedWait" },
       }
+    } else if (status.name === STATUS.SELF_PACED_QUIZ) {
+      status = {
+        name: STATUS.SELF_PACED_QUIZ,
+        data: {
+          ...(status.data as StatusDataMap[typeof STATUS.SELF_PACED_QUIZ]),
+          savedAnswers: this.round.getPlayerSavedAnswers(socket.id),
+        },
+      }
     }
 
     this.playerStatus.set(socket.id, status)
