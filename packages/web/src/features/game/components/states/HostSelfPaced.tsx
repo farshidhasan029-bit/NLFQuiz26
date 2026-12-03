@@ -3,6 +3,8 @@ import type { ManagerStatusDataMap } from "@razzia/common/types/game/status"
 import { useEvent, useSocket } from "@razzia/web/features/game/contexts/socket-context"
 import { useManagerStore } from "@razzia/web/features/game/stores/manager"
 import Button from "@razzia/web/components/Button"
+import type { PlayerFullEvaluation } from "@razzia/common/types/game"
+import PlayerEvaluationModal from "@razzia/web/features/game/components/states/PlayerEvaluationModal"
 import { AlertDialog as RadixAlertDialog } from "radix-ui"
 import clsx from "clsx"
 import { Award, CheckCircle2, FastForward, Flag, Hourglass, Users } from "lucide-react"
@@ -39,6 +41,9 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
   const { t } = useTranslation()
 
   const [confirmEndOpen, setConfirmEndOpen] = useState(false)
+  const [selectedEvaluation, setSelectedEvaluation] =
+    useState<PlayerFullEvaluation | null>(null)
+  const [loadingPlayerId, setLoadingPlayerId] = useState<string | null>(null)
   const [progressMap, setProgressMap] = useState<Map<string, PlayerProgress>>(() => {
     const init = new Map<string, PlayerProgress>()
     for (const p of players) {
@@ -235,6 +240,26 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
     [socket],
   )
 
+  useEvent(
+    EVENTS.MANAGER.PLAYER_EVALUATION,
+    (data) => {
+      if (data?.evaluation) {
+        setSelectedEvaluation(data.evaluation)
+      }
+      setLoadingPlayerId(null)
+    },
+    [socket],
+  )
+
+  const handleViewPlayerProgress = (playerId: string) => {
+    if (!gameId) return
+    setLoadingPlayerId(playerId)
+    socket.emit(EVENTS.MANAGER.GET_PLAYER_EVALUATION, {
+      gameId,
+      playerId,
+    })
+  }
+
   const handleFinishQuiz = () => {
     setConfirmEndOpen(false)
     if (socket && gameId) {
@@ -319,8 +344,18 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
           return (
             <div
               key={prog.playerId}
+              role="button"
+              tabIndex={0}
+              onClick={() => handleViewPlayerProgress(prog.playerId)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  handleViewPlayerProgress(prog.playerId)
+                }
+              }}
               className={clsx(
-                "flex flex-col justify-between rounded-2xl p-4 shadow-xl backdrop-blur-md transition-all border",
+                "flex cursor-pointer flex-col justify-between rounded-2xl p-4 shadow-xl backdrop-blur-md transition-all border hover:scale-[1.01] hover:border-primary/60 active:scale-[0.99]",
+                loadingPlayerId === prog.playerId && "opacity-75",
                 prog.completed
                   ? "bg-emerald-950/50 border-emerald-500/40 text-emerald-100"
                   : "bg-black/40 border-white/20 text-white",
@@ -417,6 +452,13 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
           )
         })}
       </div>
+
+      {selectedEvaluation && (
+        <PlayerEvaluationModal
+          evaluation={selectedEvaluation}
+          onClose={() => setSelectedEvaluation(null)}
+        />
+      )}
     </div>
   )
 }
