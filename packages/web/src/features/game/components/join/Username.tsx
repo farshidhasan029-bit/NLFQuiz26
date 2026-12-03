@@ -2,7 +2,7 @@ import { STATUS } from "@razzia/common/types/game/status"
 import Button from "@razzia/web/components/Button"
 import Card from "@razzia/web/components/Card"
 import Input from "@razzia/web/components/Input"
-import { checkGame, joinGame } from "@razzia/web/features/game/queries"
+import { checkInviteCode, joinGame } from "@razzia/web/features/game/queries"
 import { usePlayerStore } from "@razzia/web/features/game/stores/player"
 import { createStatus } from "@razzia/web/features/game/utils/createStatus"
 import { ApiError } from "@razzia/web/lib/api"
@@ -37,7 +37,7 @@ const Username = () => {
 
   useEffect(() => {
     if (!inviteCode || segments.length > 0) return
-    checkGame(inviteCode)
+    checkInviteCode(inviteCode)
       .then(({ generatedUsernames: gen, segments: segs }) => {
         if (segs && segs.length > 0) {
           updatePlayer({ generatedUsernames: gen, segments: segs })
