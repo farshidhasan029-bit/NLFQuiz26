@@ -83,6 +83,7 @@ export interface ServerToClientEvents {
     skippedCount: number
     totalQuestions: number
     completed: boolean
+    timeTakenSeconds?: number
   }) => void
 
   // Player events

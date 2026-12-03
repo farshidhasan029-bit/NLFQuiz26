@@ -99,6 +99,7 @@ export class RoundManager {
     }
   >()
   private sanitizedQuestions: SanitizedQuestion[] = []
+  private selfPacedStartedAt = 0
   private playerCheatPenalties = new Map<string, number>()
 
   recordCheatPenalty(playerId: string, points: number): void {
@@ -412,6 +413,7 @@ export class RoundManager {
   }
 
   private startSelfPaced(): void {
+    this.selfPacedStartedAt = Date.now()
     this.sanitizedQuestions = this.opts.quizz.questions.map((q) => {
       const { solutions, ...rest } = q
       return rest
@@ -462,6 +464,11 @@ export class RoundManager {
       return
     }
 
+    const timeTakenSeconds =
+      state.finished && state.submittedAt && this.selfPacedStartedAt > 0
+        ? Math.max(0, Math.round((state.submittedAt - this.selfPacedStartedAt) / 1000))
+        : undefined
+
     this.opts.io
       .to(this.opts.getManagerId())
       .emit(EVENTS.GAME.PLAYER_PROGRESS_UPDATE, {
@@ -471,6 +478,7 @@ export class RoundManager {
         skippedCount: state.skipped.size,
         totalQuestions: this.sanitizedQuestions.length,
         completed: state.finished,
+        ...(timeTakenSeconds !== undefined && { timeTakenSeconds }),
       })
   }
 

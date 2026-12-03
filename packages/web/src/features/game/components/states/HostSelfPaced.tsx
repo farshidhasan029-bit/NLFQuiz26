@@ -20,10 +20,17 @@ interface PlayerProgress {
   skippedCount: number
   totalQuestions: number
   completed: boolean
+  timeTakenSeconds?: number
   connected?: boolean
   timedOut?: boolean
   tabSwitchCount?: number
   splitScreenCount?: number
+}
+
+const formatDuration = (seconds: number): string => {
+  const mins = Math.floor(seconds / 60)
+  const secs = seconds % 60
+  return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`
 }
 
 const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
@@ -325,7 +332,12 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                   {prog.completed ? (
                     <span className="flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300">
                       <CheckCircle2 className="size-3" />
-                      <span>{t("game:submittedBadge")}</span>
+                      <span>
+                        {t("game:submittedBadge")}
+                        {prog.timeTakenSeconds !== undefined
+                          ? ` (${formatDuration(prog.timeTakenSeconds)})`
+                          : ""}
+                      </span>
                     </span>
                   ) : (
                     <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-300">
