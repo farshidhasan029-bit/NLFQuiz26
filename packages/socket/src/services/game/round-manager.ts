@@ -91,7 +91,12 @@ export class RoundManager {
   private ultimateTotal = 0
   private playerPacedMap = new Map<
     string,
-    { answers: Map<number, number[]>; skipped: Set<number>; finished: boolean }
+    {
+      answers: Map<number, number[]>
+      skipped: Set<number>
+      finished: boolean
+      submittedAt?: number
+    }
   >()
   private sanitizedQuestions: SanitizedQuestion[] = []
   private playerCheatPenalties = new Map<string, number>()
@@ -528,7 +533,14 @@ export class RoundManager {
       }
     }
 
-    const finalSorted = [...currentPlayers].sort((a, b) => b.points - a.points)
+    const finalSorted = [...currentPlayers].sort((a, b) => {
+      if (b.points !== a.points) {
+        return b.points - a.points
+      }
+      const aTime = this.playerPacedMap.get(a.id)?.submittedAt ?? Infinity
+      const bTime = this.playerPacedMap.get(b.id)?.submittedAt ?? Infinity
+      return aTime - bTime
+    })
     this.opts.players.replace(finalSorted)
     this.leaderboard = finalSorted
 
@@ -1150,6 +1162,7 @@ export class RoundManager {
     }
 
     state.finished = true
+    state.submittedAt = Date.now()
     this.opts.send(socket.id, STATUS.WAIT, {
       text: "game:quizSubmittedWait",
     })

@@ -1219,4 +1219,38 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     const playerWarn = lastEvent(alice4.id, EVENTS.PLAYER.OFFLINE_WARNING)
     expect(playerWarn?.data).toEqual({ disconnectCount: 3 })
   })
+
+  it("breaks ties in self-paced mode by earliest submission time", async () => {
+    const q1 = createQuestion({ solutions: [1] })
+    const quizz = createQuizz([q1])
+    const { game, manager, sockets, lastStatus } = setup(
+      quizz,
+      ["Alice", "Bob"],
+      { selfPaced: true },
+    )
+
+    const [alice, bob] = sockets
+
+    void game.start(manager)
+    await vi.advanceTimersByTimeAsync(6000)
+
+    // Bob answers correctly and submits FIRST
+    game.selectAnswer(bob, [1], 0)
+    game.submitQuiz(bob)
+
+    await vi.advanceTimersByTimeAsync(2000)
+
+    // Alice answers correctly (same points) and submits SECOND
+    game.selectAnswer(alice, [1], 0)
+    game.submitQuiz(alice)
+
+    game.advance()
+
+    const finished = lastStatus(manager.id)?.data as
+      | { top: Array<{ username: string; points: number }> }
+      | undefined
+    expect(finished?.top[0]?.username).toBe("Bob")
+    expect(finished?.top[1]?.username).toBe("Alice")
+    expect(finished?.top[0]?.points).toBe(finished?.top[1]?.points)
+  })
 })
