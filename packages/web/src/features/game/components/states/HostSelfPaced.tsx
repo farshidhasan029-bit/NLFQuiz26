@@ -22,6 +22,8 @@ interface PlayerProgress {
   completed: boolean
   connected?: boolean
   timedOut?: boolean
+  tabSwitchCount?: number
+  splitScreenCount?: number
 }
 
 const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
@@ -135,6 +137,47 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
       setProgressMap((prev) => {
         const next = new Map(prev)
         next.delete(playerId)
+        return next
+      })
+    },
+    [socket],
+  )
+
+  useEvent(
+    EVENTS.MANAGER.PLAYER_CHEAT_DETECTED,
+    ({
+      playerId,
+      username,
+      tabSwitchCount,
+      splitScreenCount,
+    }: {
+      playerId: string
+      username: string
+      reason: string
+      tabSwitchCount?: number
+      splitScreenCount?: number
+    }) => {
+      setProgressMap((prev) => {
+        const next = new Map(prev)
+        const existing = next.get(playerId)
+        if (existing) {
+          next.set(playerId, {
+            ...existing,
+            tabSwitchCount: tabSwitchCount ?? existing.tabSwitchCount ?? 0,
+            splitScreenCount: splitScreenCount ?? existing.splitScreenCount ?? 0,
+          })
+        } else {
+          for (const [key, val] of next.entries()) {
+            if (val.username === username) {
+              next.set(key, {
+                ...val,
+                tabSwitchCount: tabSwitchCount ?? val.tabSwitchCount ?? 0,
+                splitScreenCount: splitScreenCount ?? val.splitScreenCount ?? 0,
+              })
+              break
+            }
+          }
+        }
         return next
       })
     },
@@ -315,35 +358,47 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-between text-xs font-bold">
-                <span
-                  className={clsx(
-                    "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5",
-                    prog.connected !== false
-                      ? "bg-emerald-500/15 text-emerald-300"
-                      : prog.timedOut
-                        ? "bg-amber-500/15 text-amber-300 animate-pulse"
-                        : "bg-red-500/15 text-red-300",
-                  )}
-                >
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={clsx(
-                      "size-1.5 rounded-full",
+                      "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5",
                       prog.connected !== false
-                        ? "bg-emerald-400"
+                        ? "bg-emerald-500/15 text-emerald-300"
                         : prog.timedOut
-                          ? "bg-amber-400"
-                          : "bg-red-400",
+                          ? "bg-amber-500/15 text-amber-300 animate-pulse"
+                          : "bg-red-500/15 text-red-300",
                     )}
-                  />
-                  <span>
-                    {prog.connected !== false
-                      ? t("game:statusConnected", "Connected")
-                      : prog.timedOut
-                        ? t("game:statusReconnecting", "Reconnecting...")
-                        : t("game:statusDisconnected", "Disconnected")}
+                  >
+                    <span
+                      className={clsx(
+                        "size-1.5 rounded-full",
+                        prog.connected !== false
+                          ? "bg-emerald-400"
+                          : prog.timedOut
+                            ? "bg-amber-400"
+                            : "bg-red-400",
+                      )}
+                    />
+                    <span>
+                      {prog.connected !== false
+                        ? t("game:statusConnected", "Connected")
+                        : prog.timedOut
+                          ? t("game:statusReconnecting", "Reconnecting...")
+                          : t("game:statusDisconnected", "Disconnected")}
+                    </span>
                   </span>
-                </span>
+                  {(prog.tabSwitchCount ?? 0) > 0 && (
+                    <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-bold text-rose-300">
+                      Tab: {prog.tabSwitchCount}
+                    </span>
+                  )}
+                  {(prog.splitScreenCount ?? 0) > 0 && (
+                    <span className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-bold text-orange-300">
+                      Split: {prog.splitScreenCount}
+                    </span>
+                  )}
+                </div>
                 <span className="font-black text-white/50">{percent}%</span>
               </div>
             </div>

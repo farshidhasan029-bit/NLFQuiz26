@@ -96,11 +96,6 @@ export const useAntiCheat = ({
       const reason = pendingViolationRef.current
       if (!reason || !socket.connected) return
       if (!currentlyGuarded()) { pendingViolationRef.current = null; return }
-      // In kick mode, never re-send if already reported once
-      if (modeRef.current !== "penalty" && reportedRef.current) {
-        pendingViolationRef.current = null
-        return
-      }
       pendingViolationRef.current = null
       socket.emit(EVENTS.PLAYER.CHEATING_DETECTED, { gameId: gameIdRef.current, reason })
     }
@@ -116,12 +111,8 @@ export const useAntiCheat = ({
       if (Date.now() < returnGraceUntilRef.current) return
 
       const mode = modeRef.current
-      if (mode === "penalty") {
-        if (Date.now() - lastPenaltyAtRef.current < PENALTY_COOLDOWN_MS) return
-      } else {
-        // kick mode: only report once per session
-        if (reportedRef.current) return
-      }
+      const cooldown = mode === "penalty" ? PENALTY_COOLDOWN_MS : 3000
+      if (Date.now() - lastPenaltyAtRef.current < cooldown) return
 
       // If the socket is offline (tab was hidden long enough to disconnect),
       // store the violation and flush it once the socket reconnects.
@@ -130,11 +121,7 @@ export const useAntiCheat = ({
         return
       }
 
-      if (mode === "penalty") {
-        lastPenaltyAtRef.current = Date.now()
-      } else {
-        reportedRef.current = true
-      }
+      lastPenaltyAtRef.current = Date.now()
 
       socket.emit(EVENTS.PLAYER.CHEATING_DETECTED, { gameId: gameIdRef.current, reason })
       // Also queue it in case the emit doesn't reach the server

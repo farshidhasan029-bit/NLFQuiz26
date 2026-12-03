@@ -336,6 +336,7 @@ class Game {
 
   private playerLastPenaltyTime = new Map<string, number>()
   private playerDisconnectCounts = new Map<string, number>()
+  private playerCheatCounts = new Map<string, { tabSwitch: number; splitScreen: number }>()
 
   handleCheatingDetected(socket: Socket, reason?: string) {
     // Respect the host's anti-cheat toggle
@@ -349,10 +350,23 @@ class Game {
 
     // Notify the host — the host decides whether to kick the participant
     if (player) {
+      const counts = this.playerCheatCounts.get(player.clientId) ?? {
+        tabSwitch: 0,
+        splitScreen: 0,
+      }
+      if (reason === "screen_split") {
+        counts.splitScreen += 1
+      } else {
+        counts.tabSwitch += 1
+      }
+      this.playerCheatCounts.set(player.clientId, counts)
+
       this.io.to(this._manager.id).emit(EVENTS.MANAGER.PLAYER_CHEAT_DETECTED, {
         playerId: player.id,
         username: player.username,
         reason: reason || "tab_switch",
+        tabSwitchCount: counts.tabSwitch,
+        splitScreenCount: counts.splitScreen,
       })
     }
   }

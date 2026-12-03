@@ -194,6 +194,8 @@ describe("joining a game", () => {
       playerId: "alice",
       username: "Alice",
       reason: "tab_switch",
+      tabSwitchCount: 1,
+      splitScreenCount: 0,
     })
   })
 })
