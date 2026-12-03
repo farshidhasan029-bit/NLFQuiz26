@@ -1253,4 +1253,37 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     expect(finished?.top[1]?.username).toBe("Alice")
     expect(finished?.top[0]?.points).toBe(finished?.top[1]?.points)
   })
+
+  it("sends only the chosen segment questions to each participant", async () => {
+    const q1 = createQuestion({ question: "Seg A Q1", category: "Seg A", solutions: [0] })
+    const q2 = createQuestion({ question: "Seg B Q1", category: "Seg B", solutions: [1] })
+    const q3 = createQuestion({ question: "Seg A Q2", category: "Seg A", solutions: [2] })
+    const quizz = createQuizz([q1, q2, q3])
+
+    const fake = createFakeIo()
+    const game = new Game(fake.io, MANAGER, quizz)
+    game.updateSettings({ selfPaced: true })
+    const manager = fake.createSocket(MANAGER)
+    game.reconnect(manager)
+
+    const alice = fake.createSocket("alice")
+    const bob = fake.createSocket("bob")
+    game.join(alice, "Alice", undefined, "Seg A")
+    game.join(bob, "Bob", undefined, "Seg B")
+
+    void game.start(manager)
+    await vi.advanceTimersByTimeAsync(6000)
+
+    const aliceData = fake.lastStatus(alice.id)?.data as
+      | { questions: Array<{ question: string; originalIndex?: number }> }
+      | undefined
+    const bobData = fake.lastStatus(bob.id)?.data as
+      | { questions: Array<{ question: string; originalIndex?: number }> }
+      | undefined
+
+    expect(aliceData?.questions.map((q) => q.question)).toEqual(["Seg A Q1", "Seg A Q2"])
+    expect(aliceData?.questions.map((q) => q.originalIndex)).toEqual([0, 2])
+    expect(bobData?.questions.map((q) => q.question)).toEqual(["Seg B Q1"])
+    expect(bobData?.questions.map((q) => q.originalIndex)).toEqual([1])
+  })
 })

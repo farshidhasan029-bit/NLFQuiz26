@@ -392,6 +392,12 @@ const Room = ({ data: { text, inviteCode } }: Props) => {
                   {player.username}
                 </span>
 
+                {player.segment && (
+                  <span className="rounded-lg bg-indigo-500/80 px-2 py-0.5 text-xs font-bold text-white shadow">
+                    {player.segment}
+                  </span>
+                )}
+
                 {isMultiple ? (
                   <span
                     title={t("game:deviceJoinCount", { count: joinCount })}

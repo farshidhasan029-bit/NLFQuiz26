@@ -55,6 +55,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
         skippedCount: 0,
         totalQuestions: totalQuestions || questions.length,
         completed: false,
+        segment: p.segment,
         connected: p.connected ?? true,
         timedOut: false,
       })
@@ -112,6 +113,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
           skippedCount: existing?.skippedCount ?? 0,
           totalQuestions: existing?.totalQuestions ?? (totalQuestions || questions.length),
           completed: existing?.completed ?? false,
+          segment: player.segment ?? existing?.segment,
           connected: player.connected,
           timedOut: !player.connected && timedOut,
         })
@@ -134,6 +136,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
             skippedCount: 0,
             totalQuestions: totalQuestions || questions.length,
             completed: false,
+            segment: player.segment,
             connected: player.connected ?? true,
             timedOut: false,
           })
