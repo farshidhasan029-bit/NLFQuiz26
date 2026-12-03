@@ -108,7 +108,17 @@ class Game {
         this.playerStatus.clear()
         this.managerStatus = null
       },
-      onGameFinished: saveResult,
+      onGameFinished: (result) => {
+        saveResult(result)
+        if (this.pendingResultRequests.size > 0) {
+          this.io
+            .to(this._manager.id)
+            .emit(
+              EVENTS.MANAGER.RESULT_REQUESTS_UPDATE,
+              Array.from(this.pendingResultRequests.values()),
+            )
+        }
+      },
       getSettings: () => this._settings,
     })
 
@@ -795,6 +805,14 @@ class Game {
     data: { playerId?: string; allowAll?: boolean; approved: boolean },
   ): void {
     if (socket.id !== this._manager.id) {
+      return
+    }
+
+    if (data.approved && !this.round.isFinished()) {
+      return
+    }
+
+    if (data.approved && !this.round.isFinished()) {
       return
     }
 
