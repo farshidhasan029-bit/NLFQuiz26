@@ -378,6 +378,10 @@ class Game {
         tabSwitchCount: counts.tabSwitch,
         splitScreenCount: counts.splitScreen,
       })
+
+      socket.emit(EVENTS.PLAYER.CHEATING_WARNING, {
+        reason: reason || "tab_switch",
+      })
     }
   }
 

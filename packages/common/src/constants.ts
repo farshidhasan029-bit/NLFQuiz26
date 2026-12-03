@@ -31,6 +31,7 @@ export const EVENTS = {
     REQUEST_RESULTS: "player:requestResults",
     RESULTS_EVALUATION: "player:resultsEvaluation",
     CHEATING_PENALTY: "player:cheatingPenalty",
+    CHEATING_WARNING: "player:cheatingWarning",
     OFFLINE_WARNING: "player:offlineWarning",
   },
   MANAGER: {

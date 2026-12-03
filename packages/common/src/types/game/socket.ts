@@ -102,6 +102,9 @@ export interface ServerToClientEvents {
     currentPoints: number
     reason?: string
   }) => void
+  [EVENTS.PLAYER.CHEATING_WARNING]: (_data: {
+    reason: string
+  }) => void
   [EVENTS.PLAYER.OFFLINE_WARNING]: (_data: {
     disconnectCount: number
   }) => void

@@ -187,5 +187,6 @@
   "statusConnected": "Connected",
   "statusReconnecting": "Reconnecting...",
   "statusDisconnected": "Disconnected",
-  "offlineWarningAlert": "Warning: You have gone offline {{count}} times. You may be kicked out by the host!"
+  "offlineWarningAlert": "Warning: You have gone offline {{count}} times. You may be kicked out by the host!",
+  "cheatingWarningAlert": "Warning: Cheating detected! The host will kick you out next time."
 }

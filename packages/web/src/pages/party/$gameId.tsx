@@ -236,6 +236,23 @@ const PlayerGamePage = () => {
   )
 
   useEvent(
+    EVENTS.PLAYER.CHEATING_WARNING,
+    () => {
+      toast.error(
+        t("game:cheatingWarningAlert", {
+          defaultValue:
+            "Warning: Cheating detected! The host will kick you out next time.",
+        }),
+        {
+          duration: 8000,
+          id: "cheating-warning-toast",
+        },
+      )
+    },
+    [socket],
+  )
+
+  useEvent(
     EVENTS.PLAYER.OFFLINE_WARNING,
     ({ disconnectCount }: { disconnectCount: number }) => {
       toast.error(
