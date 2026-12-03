@@ -1176,4 +1176,45 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     expect(reconnectData?.status.name).toBe(STATUS.SELF_PACED_QUIZ)
     expect(reconnectData?.status.data.savedAnswers).toEqual({ 0: [1] })
   })
+
+  it("warns participant and notifies host when participant goes offline more than 2 times", async () => {
+    const q1 = createQuestion({ solutions: [1] })
+    const quizz = createQuizz([q1])
+    const { game, manager, sockets, createSocket, lastEvent } = setup(
+      quizz,
+      ["Alice", "Bob"],
+      { selfPaced: true },
+    )
+
+    const [alice] = sockets
+    const clientId = alice.id
+
+    void game.start(manager)
+    await vi.advanceTimersByTimeAsync(6000)
+
+    // 1st and 2nd disconnects: no warning yet
+    game.setPlayerDisconnected(alice.id)
+    expect(lastEvent(manager.id, EVENTS.MANAGER.PLAYER_OFFLINE_WARNING)).toBeUndefined()
+    const alice2 = createSocket("alice-2", clientId)
+    game.reconnect(alice2)
+
+    game.setPlayerDisconnected(alice2.id)
+    expect(lastEvent(manager.id, EVENTS.MANAGER.PLAYER_OFFLINE_WARNING)).toBeUndefined()
+    const alice3 = createSocket("alice-3", clientId)
+    game.reconnect(alice3)
+
+    // 3rd disconnect (> 2): host gets PLAYER_OFFLINE_WARNING, participant gets OFFLINE_WARNING on reconnect
+    game.setPlayerDisconnected(alice3.id)
+    const hostWarn = lastEvent(manager.id, EVENTS.MANAGER.PLAYER_OFFLINE_WARNING)
+    expect(hostWarn?.data).toMatchObject({
+      playerId: alice3.id,
+      username: "Alice",
+      disconnectCount: 3,
+    })
+
+    const alice4 = createSocket("alice-4", clientId)
+    game.reconnect(alice4)
+    const playerWarn = lastEvent(alice4.id, EVENTS.PLAYER.OFFLINE_WARNING)
+    expect(playerWarn?.data).toEqual({ disconnectCount: 3 })
+  })
 })

@@ -102,6 +102,9 @@ export interface ServerToClientEvents {
     currentPoints: number
     reason?: string
   }) => void
+  [EVENTS.PLAYER.OFFLINE_WARNING]: (_data: {
+    disconnectCount: number
+  }) => void
   [EVENTS.PLAYER.UPDATE_LEADERBOARD]: (_data: { leaderboard: Player[] }) => void
   [EVENTS.PLAYER.RESULTS_EVALUATION]: (_data: {
     approved: boolean
@@ -151,6 +154,11 @@ export interface ServerToClientEvents {
     playerId: string
     username: string
     reason: string
+  }) => void
+  [EVENTS.MANAGER.PLAYER_OFFLINE_WARNING]: (_data: {
+    playerId: string
+    username: string
+    disconnectCount: number
   }) => void
   [EVENTS.MANAGER.PLAYER_PENALIZED]: (_data: {
     playerId: string

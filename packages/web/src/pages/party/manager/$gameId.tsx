@@ -143,6 +143,60 @@ const ManagerGamePage = () => {
     )
   })
 
+  useEvent(EVENTS.MANAGER.PLAYER_OFFLINE_WARNING, ({ username, disconnectCount, playerId }: { username: string; disconnectCount: number; playerId: string }) => {
+    const toastId = `offline-warn-${playerId}-${Date.now()}`
+    toast(
+      (toastInstance) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "220px" }}>
+          <div style={{ fontWeight: 700, fontSize: "14px" }}>⚠️ Frequent disconnect</div>
+          <div style={{ fontSize: "13px", color: "#555" }}>
+            <strong>{username}</strong> has gone offline <strong>{disconnectCount} times</strong>.
+          </div>
+          <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
+            <button
+              onClick={() => {
+                socket.emit(EVENTS.MANAGER.KICK_PLAYER, { gameId, playerId })
+                toast.dismiss(toastInstance.id)
+              }}
+              style={{
+                background: "#ef4444",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                padding: "4px 14px",
+                fontWeight: 700,
+                fontSize: "13px",
+                cursor: "pointer",
+              }}
+            >
+              Kick
+            </button>
+            <button
+              onClick={() => toast.dismiss(toastInstance.id)}
+              style={{
+                background: "#e5e7eb",
+                color: "#374151",
+                border: "none",
+                borderRadius: "6px",
+                padding: "4px 14px",
+                fontWeight: 600,
+                fontSize: "13px",
+                cursor: "pointer",
+              }}
+            >
+              Ignore
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        duration: 15000,
+        id: toastId,
+        style: { maxWidth: "320px" },
+      },
+    )
+  })
+
   useEvent(EVENTS.GAME.RESET, (message) => {
     navigate({ to: "/manager/config" })
     resetManager()

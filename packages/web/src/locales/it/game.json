@@ -187,5 +187,6 @@
   "tapPlayerIconForEval": "Tocca l'icona del giocatore per vedere la valutazione",
   "statusConnected": "Connected",
   "statusReconnecting": "Reconnecting...",
-  "statusDisconnected": "Disconnected"
+  "statusDisconnected": "Disconnected",
+  "offlineWarningAlert": "Warning: You have gone offline {{count}} times. You may be kicked out by the host!"
 }

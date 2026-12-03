@@ -335,6 +335,7 @@ class Game {
   }
 
   private playerLastPenaltyTime = new Map<string, number>()
+  private playerDisconnectCounts = new Map<string, number>()
 
   handleCheatingDetected(socket: Socket, reason?: string) {
     // Respect the host's anti-cheat toggle
@@ -582,6 +583,11 @@ class Game {
       socket.emit(EVENTS.GAME.ULTIMATE_TIMER_UPDATE, timerState)
     }
 
+    const disconnectCount = this.playerDisconnectCounts.get(player.clientId) ?? 0
+    if (disconnectCount > 2) {
+      socket.emit(EVENTS.PLAYER.OFFLINE_WARNING, { disconnectCount })
+    }
+
     if (this.approvedPlayerIds.has(oldSocketId)) {
       this.approvedPlayerIds.delete(oldSocketId)
       this.approvedPlayerIds.add(socket.id)
@@ -651,6 +657,18 @@ class Game {
     this.playerManager.broadcastCount()
 
     const player = this.playerManager.findById(socketId)
+
+    if (this.started && player && !this.round.isPlayerFinished(socketId)) {
+      const count = (this.playerDisconnectCounts.get(player.clientId) ?? 0) + 1
+      this.playerDisconnectCounts.set(player.clientId, count)
+      if (count > 2) {
+        this.io.to(this._manager.id).emit(EVENTS.MANAGER.PLAYER_OFFLINE_WARNING, {
+          playerId: player.id,
+          username: player.username,
+          disconnectCount: count,
+        })
+      }
+    }
 
     if (
       this._settings.pauseOnDisconnect &&

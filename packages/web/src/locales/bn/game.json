@@ -187,5 +187,6 @@
   "tapPlayerIconForEval": "মূল্যায়ন দেখতে খেলোয়াড়ের আইকনে ট্যাপ করুন",
   "statusConnected": "Connected",
   "statusReconnecting": "Reconnecting...",
-  "statusDisconnected": "Disconnected"
+  "statusDisconnected": "Disconnected",
+  "offlineWarningAlert": "Warning: You have gone offline {{count}} times. You may be kicked out by the host!"
 }

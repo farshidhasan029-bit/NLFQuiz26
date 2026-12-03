@@ -31,6 +31,7 @@ export const EVENTS = {
     REQUEST_RESULTS: "player:requestResults",
     RESULTS_EVALUATION: "player:resultsEvaluation",
     CHEATING_PENALTY: "player:cheatingPenalty",
+    OFFLINE_WARNING: "player:offlineWarning",
   },
   MANAGER: {
     SUCCESS_RECONNECT: "manager:successReconnect",
@@ -39,6 +40,7 @@ export const EVENTS = {
     REMOVE_PLAYER: "manager:removePlayer",
     PLAYER_KICKED: "manager:playerKicked",
     PLAYER_CHEAT_DETECTED: "manager:playerCheatDetected",
+    PLAYER_OFFLINE_WARNING: "manager:playerOfflineWarning",
     DUPLICATE_DEVICE_SUBMIT: "manager:duplicateDeviceSubmit",
     PLAYER_EXPELLED: "manager:playerExpelled",
     PLAYER_PENALIZED: "manager:playerPenalized",

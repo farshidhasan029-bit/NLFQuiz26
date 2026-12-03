@@ -235,6 +235,23 @@ const PlayerGamePage = () => {
     [socket],
   )
 
+  useEvent(
+    EVENTS.PLAYER.OFFLINE_WARNING,
+    ({ disconnectCount }: { disconnectCount: number }) => {
+      toast.error(
+        t("game:offlineWarningAlert", {
+          count: disconnectCount,
+          defaultValue: `Warning: You have gone offline ${disconnectCount} times. You may be kicked out by the host!`,
+        }),
+        {
+          duration: 8000,
+          id: "offline-warning-toast",
+        },
+      )
+    },
+    [socket],
+  )
+
   useEvent(EVENTS.GAME.RESET, (message) => {
     localStorage.removeItem("game_pin")
     localStorage.removeItem("game_id")
