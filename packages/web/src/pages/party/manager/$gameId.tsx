@@ -88,16 +88,36 @@ const ManagerGamePage = () => {
     updateManager({ locked })
   })
 
-  useEvent(EVENTS.MANAGER.PLAYER_CHEAT_DETECTED, ({ username, reason, playerId }: { username: string; reason: string; playerId: string }) => {
-    const action = reason === "screen_split" ? "split their screen" : "switched tabs"
-    const toastId = `cheat-${playerId}-${Date.now()}`
-    toast(
-      (toastInstance) => (
-        <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "220px" }}>
-          <div style={{ fontWeight: 700, fontSize: "14px" }}>🚨 Cheat detected</div>
-          <div style={{ fontSize: "13px", color: "#555" }}>
-            <strong>{username}</strong> {action}
-          </div>
+  useEvent(
+    EVENTS.MANAGER.PLAYER_CHEAT_DETECTED,
+    ({
+      username,
+      reason,
+      playerId,
+      tabSwitchCount,
+      splitScreenCount,
+    }: {
+      username: string
+      reason: string
+      playerId: string
+      tabSwitchCount?: number
+      splitScreenCount?: number
+    }) => {
+      const isSplit = reason === "screen_split"
+      const title = isSplit ? "📱 Split-screen detected" : "🔀 Tab switch detected"
+      const count = isSplit ? splitScreenCount : tabSwitchCount
+      const action = isSplit
+        ? "split their screen"
+        : "switched tabs or left the quiz window"
+      const toastId = `cheat-${reason}-${playerId}-${Date.now()}`
+      toast(
+        (toastInstance) => (
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "220px" }}>
+            <div style={{ fontWeight: 700, fontSize: "14px" }}>{title}</div>
+            <div style={{ fontSize: "13px", color: "#555" }}>
+              <strong>{username}</strong> {action}
+              {typeof count === "number" && count > 0 ? ` (#${count})` : ""}.
+            </div>
           <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
             <button
               onClick={() => {
