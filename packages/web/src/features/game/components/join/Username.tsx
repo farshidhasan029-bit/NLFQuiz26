@@ -2,7 +2,7 @@ import { STATUS } from "@razzia/common/types/game/status"
 import Button from "@razzia/web/components/Button"
 import Card from "@razzia/web/components/Card"
 import Input from "@razzia/web/components/Input"
-import { joinGame } from "@razzia/web/features/game/queries"
+import { checkGame, joinGame } from "@razzia/web/features/game/queries"
 import { usePlayerStore } from "@razzia/web/features/game/stores/player"
 import { createStatus } from "@razzia/web/features/game/utils/createStatus"
 import { ApiError } from "@razzia/web/lib/api"
@@ -12,7 +12,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import clsx from "clsx"
 import { StatusCodes } from "http-status-codes"
-import { type KeyboardEvent, useState } from "react"
+import { type KeyboardEvent, useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import { useTranslation } from "react-i18next"
 
@@ -28,6 +28,24 @@ const Username = () => {
   const [selectedSegment, setSelectedSegment] = useState<string>(() =>
     segments.length > 0 ? segments[0] : "",
   )
+
+  useEffect(() => {
+    if (segments.length > 0 && !selectedSegment) {
+      setSelectedSegment(segments[0])
+    }
+  }, [segments, selectedSegment])
+
+  useEffect(() => {
+    if (!inviteCode || segments.length > 0) return
+    checkGame(inviteCode)
+      .then(({ generatedUsernames: gen, segments: segs }) => {
+        if (segs && segs.length > 0) {
+          updatePlayer({ generatedUsernames: gen, segments: segs })
+          setSelectedSegment(segs[0])
+        }
+      })
+      .catch(() => {})
+  }, [inviteCode, segments.length, updatePlayer])
   const [selectedAvatar, setSelectedAvatar] = useState(() => {
     return AVATARS[Math.floor(Math.random() * AVATARS.length)]
   })
@@ -100,6 +118,33 @@ const Username = () => {
         <p className="mb-4 text-center text-lg font-semibold">
           {t("game:generatedUsernameNotice")}
         </p>
+        {segments.length > 0 && (
+          <div className="mb-4">
+            <p className="mb-2 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">
+              Choose Your Segment
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {segments.map((seg) => (
+                <button
+                  key={seg}
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(HAPTIC_PATTERNS.TAP)
+                    setSelectedSegment(seg)
+                  }}
+                  className={clsx(
+                    "cursor-pointer rounded-xl px-3 py-1.5 text-sm font-bold transition-all",
+                    selectedSegment === seg
+                      ? "bg-primary text-white shadow-md ring-2 ring-primary/40"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200",
+                  )}
+                >
+                  {seg}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <Button onClick={handleLogin} disabled={isPending}>
           {t("common:submit")}
         </Button>
