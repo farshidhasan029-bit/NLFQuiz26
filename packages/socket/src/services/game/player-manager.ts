@@ -50,6 +50,7 @@ export class PlayerManager {
       status?: any
       currentQuestion?: any
     },
+    segment?: string,
   ): string | null {
     const clientId = getClientId(socket)
 
@@ -98,6 +99,7 @@ export class PlayerManager {
       streak: 0,
       deviceId,
       deviceJoinCount,
+      ...(segment && { segment }),
     }
 
     this.players.push(player)

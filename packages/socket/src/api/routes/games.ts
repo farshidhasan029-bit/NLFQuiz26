@@ -81,14 +81,17 @@ const routes = apiFactory
       return c.json({ error: "errors:game.roomFull" }, StatusCodes.FORBIDDEN)
     }
 
-    return c.json({ generatedUsernames: game.settings.generatedUsernames })
+    return c.json({
+      generatedUsernames: game.settings.generatedUsernames,
+      segments: game.segments,
+    })
   })
   .post(
     "/join",
     requireSession,
     zValidator("json", joinGameValidator, i18nHook),
     async (c) => {
-      const { inviteCode, username, deviceId } = c.req.valid("json")
+      const { inviteCode, username, deviceId, segment } = c.req.valid("json")
       const game = Registry.getInstance().getGameByInviteCode(inviteCode)
 
       if (!game) {
@@ -143,7 +146,7 @@ const routes = apiFactory
 
       return c.json({
         gameId: game.gameId,
-        ticket: await mintJoinTicket(sub, game.gameId, name, deviceId),
+        ticket: await mintJoinTicket(sub, game.gameId, name, deviceId, segment),
         username: name ?? null,
       })
     },

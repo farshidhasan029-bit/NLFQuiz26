@@ -96,7 +96,7 @@ export const gameSocketHandlers = ({ io, socket }: SocketContext) => {
           return
         }
 
-        const error = game.join(socket, claims.username, claims.deviceId)
+        const error = game.join(socket, claims.username, claims.deviceId, claims.segment)
 
         if (error) {
           socket.emit(EVENTS.GAME.RESET, error)

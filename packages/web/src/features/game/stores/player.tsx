@@ -14,6 +14,7 @@ interface PlayerState<T> {
   inviteCode: string | null
   gameMode: QuizzMode
   generatedUsernames: boolean
+  segments: string[]
   detectScreenSplit: boolean
   antiCheatMode: AntiCheatMode
   antiCheatPenaltyPoints: number
@@ -62,6 +63,7 @@ const initialState: PlayerState<StatusDataMap> = {
   inviteCode: typeof localStorage !== "undefined" ? localStorage.getItem("game_pin") : null,
   gameMode: QUIZZ_MODES.QUIZ,
   generatedUsernames: false,
+  segments: [],
   detectScreenSplit: true,
   antiCheatMode: "kick",
   antiCheatPenaltyPoints: 100,

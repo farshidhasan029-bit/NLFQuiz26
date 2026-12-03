@@ -240,6 +240,17 @@ export class RoundManager {
     return this.opts.quizz.subject
   }
 
+  getSegments(): string[] {
+    const seen = new Set<string>()
+    for (const q of this.opts.quizz.questions) {
+      const cat = q.category?.trim()
+      if (cat) {
+        seen.add(cat)
+      }
+    }
+    return Array.from(seen)
+  }
+
   private get question(): Question {
     return this.opts.quizz.questions[this.currentQuestion]
   }
@@ -414,9 +425,9 @@ export class RoundManager {
 
   private startSelfPaced(): void {
     this.selfPacedStartedAt = Date.now()
-    this.sanitizedQuestions = this.opts.quizz.questions.map((q) => {
+    this.sanitizedQuestions = this.opts.quizz.questions.map((q, idx) => {
       const { solutions, ...rest } = q
-      return rest
+      return { ...rest, originalIndex: idx }
     })
 
     this.playerPacedMap.clear()
@@ -428,17 +439,31 @@ export class RoundManager {
       })
     }
 
-    const payload = this.getSelfPacedPayload()
-
-    this.opts.broadcast(STATUS.SELF_PACED_QUIZ, payload)
+    const managerId = this.opts.getManagerId()
+    if (managerId) {
+      this.opts.send(managerId, STATUS.SELF_PACED_QUIZ, this.getSelfPacedPayload())
+    }
+    for (const player of this.opts.players.getAll()) {
+      this.opts.send(
+        player.id,
+        STATUS.SELF_PACED_QUIZ,
+        this.getSelfPacedPayload(player.segment),
+      )
+    }
     this.emitAllPlayerProgress()
   }
 
-  getSelfPacedPayload() {
+  getSelfPacedPayload(segment?: string) {
+    const hasSegments = this.getSegments().length > 0
+    const questions =
+      segment && hasSegments
+        ? this.sanitizedQuestions.filter((q) => q.category?.trim() === segment)
+        : this.sanitizedQuestions
+
     return {
       subject: this.opts.quizz.subject,
-      questions: this.sanitizedQuestions,
-      totalQuestions: this.sanitizedQuestions.length,
+      questions,
+      totalQuestions: questions.length,
       detectScreenSplit: this.opts.getSettings().detectScreenSplit,
       hidePlayerResults: this.opts.getSettings().hidePlayerResults,
     }
@@ -469,6 +494,13 @@ export class RoundManager {
         ? Math.max(0, Math.round((state.submittedAt - this.selfPacedStartedAt) / 1000))
         : undefined
 
+    const segmentTotal =
+      player.segment && this.getSegments().length > 0
+        ? this.sanitizedQuestions.filter(
+            (q) => q.category?.trim() === player.segment,
+          ).length
+        : this.sanitizedQuestions.length
+
     this.opts.io
       .to(this.opts.getManagerId())
       .emit(EVENTS.GAME.PLAYER_PROGRESS_UPDATE, {
@@ -476,8 +508,9 @@ export class RoundManager {
         username: player.username,
         answeredCount: state.answers.size,
         skippedCount: state.skipped.size,
-        totalQuestions: this.sanitizedQuestions.length,
+        totalQuestions: segmentTotal,
         completed: state.finished,
+        ...(player.segment && { segment: player.segment }),
         ...(timeTakenSeconds !== undefined && { timeTakenSeconds }),
       })
   }
@@ -874,14 +907,23 @@ export class RoundManager {
 
     if (this.questionsHistory.length === 0 && this.opts.getSettings().selfPaced) {
       const pState = this.playerPacedMap.get(player.id)
-      const totalQuestions = this.opts.quizz.questions.length
+      const hasSegments = this.getSegments().length > 0
+      const indexedQuestions = this.opts.quizz.questions
+        .map((q, idx) => ({ q, idx }))
+        .filter(
+          ({ q }) =>
+            !player.segment ||
+            !hasSegments ||
+            q.category?.trim() === player.segment,
+        )
+      const totalQuestions = indexedQuestions.length
       let correctCount = 0
       let incorrectCount = 0
       let unansweredCount = 0
       let totalPoints = 0
 
-      const questions: PlayerQuestionEvaluation[] =
-        this.opts.quizz.questions.map((q, idx) => {
+      const questions: PlayerQuestionEvaluation[] = indexedQuestions.map(
+        ({ q, idx }) => {
           const playerAnswerIds = pState?.answers.get(idx) ?? null
           const hasAnswer =
             playerAnswerIds !== null && playerAnswerIds.length > 0

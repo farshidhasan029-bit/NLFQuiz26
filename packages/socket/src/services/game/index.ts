@@ -155,6 +155,10 @@ class Game {
     return this.round.getSubject()
   }
 
+  get segments(): string[] {
+    return this.round.getSegments()
+  }
+
   get settings(): GameSettings {
     return this._settings
   }
@@ -216,7 +220,12 @@ class Game {
 
   // Player actions
 
-  join(socket: Socket, username?: string, deviceId?: string): string | null {
+  join(
+    socket: Socket,
+    username?: string,
+    deviceId?: string,
+    segment?: string,
+  ): string | null {
     const clientId = getClientId(socket)
 
     if (this.round.isFinished()) {
@@ -257,7 +266,7 @@ class Game {
       const activeStatus = this._settings.selfPaced
         ? {
             name: STATUS.SELF_PACED_QUIZ,
-            data: this.round.getSelfPacedPayload(),
+            data: this.round.getSelfPacedPayload(segment),
           }
         : this.lastBroadcastStatus
 
@@ -272,6 +281,7 @@ class Game {
       chosenUsername,
       deviceId,
       extraJoinData,
+      segment,
     )
     if (error) {
       return error
@@ -587,7 +597,7 @@ class Game {
       status = {
         name: STATUS.SELF_PACED_QUIZ,
         data: {
-          ...(status.data as StatusDataMap[typeof STATUS.SELF_PACED_QUIZ]),
+          ...this.round.getSelfPacedPayload(player.segment),
           savedAnswers: this.round.getPlayerSavedAnswers(socket.id),
         },
       }

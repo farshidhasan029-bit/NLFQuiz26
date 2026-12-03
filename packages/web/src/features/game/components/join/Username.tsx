@@ -22,9 +22,12 @@ const AVATARS = [
 ]
 
 const Username = () => {
-  const { inviteCode, generatedUsernames, updatePlayer } = usePlayerStore()
+  const { inviteCode, generatedUsernames, segments, updatePlayer } = usePlayerStore()
   const navigate = useNavigate()
   const [username, setUsername] = useState("")
+  const [selectedSegment, setSelectedSegment] = useState<string>(() =>
+    segments.length > 0 ? segments[0] : "",
+  )
   const [selectedAvatar, setSelectedAvatar] = useState(() => {
     return AVATARS[Math.floor(Math.random() * AVATARS.length)]
   })
@@ -81,6 +84,7 @@ const Username = () => {
       username: formatted,
       deviceId,
       deviceJoinCount,
+      ...(segments.length > 0 && selectedSegment && { segment: selectedSegment }),
     })
   }
 
@@ -142,6 +146,35 @@ const Username = () => {
         onKeyDown={handleKeyDown}
         placeholder={t("game:usernamePlaceholder")}
       />
+
+      {segments.length > 0 && (
+        <div className="mt-4">
+          <p className="mb-2 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">
+            Choose Your Segment
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {segments.map((seg) => (
+              <button
+                key={seg}
+                type="button"
+                onClick={() => {
+                  triggerHaptic(HAPTIC_PATTERNS.TAP)
+                  setSelectedSegment(seg)
+                }}
+                className={clsx(
+                  "cursor-pointer rounded-xl px-3 py-1.5 text-sm font-bold transition-all",
+                  selectedSegment === seg
+                    ? "bg-primary text-white shadow-md ring-2 ring-primary/40"
+                    : "bg-gray-100 text-gray-700 hover:bg-gray-200",
+                )}
+              >
+                {seg}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <Button className="mt-4 w-full" onClick={handleLogin} disabled={isPending}>
         {t("common:submit")}
       </Button>

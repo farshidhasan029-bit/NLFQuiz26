@@ -56,11 +56,12 @@ export const mintJoinTicket = (
   gameId: string,
   username?: string,
   deviceId?: string,
+  segment?: string,
 ): Promise<string> => {
   const iat = Math.floor(Date.now() / 1000)
 
   return sign(
-    { sub, gameId, username, deviceId, iat, exp: iat + JOIN_TICKET_TTL },
+    { sub, gameId, username, deviceId, segment, iat, exp: iat + JOIN_TICKET_TTL },
     jwtSecret,
     ALGORITHM,
   )

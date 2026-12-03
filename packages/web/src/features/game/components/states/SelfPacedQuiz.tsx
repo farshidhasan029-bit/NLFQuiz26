@@ -84,9 +84,10 @@ const SelfPacedQuiz = ({ data: { questions, savedAnswers } }: Props) => {
     setAnswers(newAnswers)
 
     if (socket && gameId) {
+      const serverQIndex = questions[qIndex]?.originalIndex ?? qIndex
       socket.emit(EVENTS.PLAYER.SELECTED_ANSWER, {
         gameId,
-        data: { answerKeys: [optionKey], questionIndex: qIndex },
+        data: { answerKeys: [optionKey], questionIndex: serverQIndex },
       })
     }
   }
@@ -107,9 +108,10 @@ const SelfPacedQuiz = ({ data: { questions, savedAnswers } }: Props) => {
     setAnswers(newAnswers)
 
     if (socket && gameId && updated.length > 0) {
+      const serverQIndex = questions[qIndex]?.originalIndex ?? qIndex
       socket.emit(EVENTS.PLAYER.SELECTED_ANSWER, {
         gameId,
-        data: { answerKeys: updated, questionIndex: qIndex },
+        data: { answerKeys: updated, questionIndex: serverQIndex },
       })
     }
   }

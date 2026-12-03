@@ -84,6 +84,7 @@ export interface ServerToClientEvents {
     totalQuestions: number
     completed: boolean
     timeTakenSeconds?: number
+    segment?: string
   }) => void
 
   // Player events

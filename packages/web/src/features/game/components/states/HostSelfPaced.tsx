@@ -23,6 +23,7 @@ interface PlayerProgress {
   totalQuestions: number
   completed: boolean
   timeTakenSeconds?: number
+  segment?: string
   connected?: boolean
   timedOut?: boolean
   tabSwitchCount?: number
@@ -443,6 +444,11 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                   {(prog.splitScreenCount ?? 0) > 0 && (
                     <span className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-bold text-orange-300">
                       Split: {prog.splitScreenCount}
+                    </span>
+                  )}
+                  {prog.segment && (
+                    <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-bold text-indigo-300">
+                      {prog.segment}
                     </span>
                   )}
                 </div>

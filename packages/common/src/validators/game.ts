@@ -18,6 +18,7 @@ export const joinGameValidator = z.object({
   username: usernameValidator.optional(),
   deviceId: z.string().optional(),
   deviceJoinCount: z.number().int().optional(),
+  segment: z.string().optional(),
 })
 
 const delayValidator = z

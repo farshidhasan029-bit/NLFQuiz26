@@ -955,7 +955,7 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     void game.start(manager)
     await vi.advanceTimersByTimeAsync(6000)
 
-    const quizStatus = fake.lastStatus(game.gameId)
+    const quizStatus = fake.lastStatus(alice.id)
     expect(quizStatus?.name).toBe(STATUS.SELF_PACED_QUIZ)
     const data = quizStatus?.data as any
     expect(data.questions).toHaveLength(2)
@@ -1059,7 +1059,7 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     void game.start(manager)
     await vi.advanceTimersByTimeAsync(6000)
     expect(game.started).toBe(true)
-    expect(lastStatus(game.gameId)?.name).toBe(STATUS.SELF_PACED_QUIZ)
+    expect(lastStatus(alice.id)?.name).toBe(STATUS.SELF_PACED_QUIZ)
 
     // Host goes offline / switches app
     game.setManagerDisconnected()

@@ -21,6 +21,7 @@ export interface JoinTicketClaims {
   gameId: string
   username?: string
   deviceId?: string
+  segment?: string
   iat: number
   exp: number
 }

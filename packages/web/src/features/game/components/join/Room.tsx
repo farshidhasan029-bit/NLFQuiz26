@@ -22,8 +22,12 @@ const Room = () => {
 
   const { mutate: check, isPending } = useMutation({
     mutationFn: checkInviteCode,
-    onSuccess: ({ generatedUsernames }, code) => {
-      updatePlayer({ inviteCode: code, generatedUsernames })
+    onSuccess: ({ generatedUsernames, segments }, code) => {
+      updatePlayer({
+        inviteCode: code,
+        generatedUsernames,
+        segments: segments ?? [],
+      })
     },
     onError: (error) => {
       toast.error(

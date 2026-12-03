@@ -39,6 +39,7 @@ export interface Player {
   streak: number
   deviceId?: string
   deviceJoinCount?: number
+  segment?: string
 }
 
 export interface Answer {
@@ -119,7 +120,9 @@ export interface GameSettings {
   maxParticipants: number
 }
 
-export type SanitizedQuestion = Omit<Question, "solutions">
+export type SanitizedQuestion = Omit<Question, "solutions"> & {
+  originalIndex?: number
+}
 
 export interface GameUpdateQuestion {
   current: number
