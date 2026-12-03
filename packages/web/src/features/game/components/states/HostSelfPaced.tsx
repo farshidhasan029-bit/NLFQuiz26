@@ -19,7 +19,7 @@ interface PlayerProgress {
   answeredCount: number
   skippedCount: number
   totalQuestions: number
-  finished: boolean
+  completed: boolean
 }
 
 const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
@@ -37,7 +37,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
         answeredCount: 0,
         skippedCount: 0,
         totalQuestions: totalQuestions || questions.length,
-        finished: false,
+        completed: false,
       })
     }
     return init
@@ -108,7 +108,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
   }
 
   const progressList = Array.from(progressMap.values())
-  const totalSubmissions = progressList.filter((p) => p.finished).length
+  const totalSubmissions = progressList.filter((p) => p.completed).length
   const totalParticipants = progressList.length
 
   return (
@@ -186,7 +186,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
               key={prog.playerId}
               className={clsx(
                 "flex flex-col justify-between rounded-2xl p-4 shadow-xl backdrop-blur-md transition-all border",
-                prog.finished
+                prog.completed
                   ? "bg-emerald-950/50 border-emerald-500/40 text-emerald-100"
                   : "bg-black/40 border-white/20 text-white",
               )}
@@ -194,7 +194,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="truncate text-base font-extrabold">{prog.username}</h3>
-                  {prog.finished ? (
+                  {prog.completed ? (
                     <span className="flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300">
                       <CheckCircle2 className="size-3" />
                       <span>{t("game:submittedBadge")}</span>
@@ -223,7 +223,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                   <div
                     className={clsx(
                       "h-full rounded-full transition-all duration-300",
-                      prog.finished ? "bg-emerald-400" : "bg-primary",
+                      prog.completed ? "bg-emerald-400" : "bg-primary",
                     )}
                     style={{ width: `${percent}%` }}
                   />

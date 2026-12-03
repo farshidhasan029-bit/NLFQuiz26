@@ -1154,15 +1154,6 @@ export class RoundManager {
       text: "game:quizSubmittedWait",
     })
     this.emitPlayerProgress(socket.id)
-
-    const allConnected = this.opts.players.getAll().filter((p) => p.connected)
-    const allDone =
-      allConnected.length > 0 &&
-      allConnected.every((p) => this.playerPacedMap.get(p.id)?.finished)
-
-    if (allDone) {
-      this.finalizeSelfPacedQuiz()
-    }
   }
 
   updatePlayerId(oldId: string, newId: string): void {
@@ -1178,14 +1169,6 @@ export class RoundManager {
 
   endIfEveryoneAnswered(): void {
     if (this.opts.getSettings().selfPaced) {
-      const allConnected = this.opts.players.getAll().filter((p) => p.connected)
-      const allDone =
-        allConnected.length > 0 &&
-        allConnected.every((p) => this.playerPacedMap.get(p.id)?.finished)
-
-      if (allDone) {
-        this.finalizeSelfPacedQuiz()
-      }
       return
     }
 

@@ -994,7 +994,12 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     // Alice submits
     game.submitQuiz(alice)
 
-    // Both submitted -> game auto-finishes and scores questions
+    // Both submitted, but game stays active until host ends it or ultimate timer expires
+    expect(game.started).toBe(true)
+
+    // Host ends the quiz manually
+    game.advance()
+
     expect(game.started).toBe(false)
     const finishedStatus = fake.lastStatus(manager.id)
     expect(finishedStatus?.name).toBe(STATUS.FINISHED)
@@ -1083,12 +1088,10 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
     game.selectAnswer(bob, [0], 1)
     game.submitQuiz(bob)
 
-    // Game completes smoothly without host present
-    expect(game.started).toBe(false)
-    expect(lastStatus(alice.id)?.name).toBe(STATUS.FINISHED)
-    expect(lastStatus(bob.id)?.name).toBe(STATUS.FINISHED)
+    // Game stays open until host reconnects and ends it (or ultimate timer expires)
+    expect(game.started).toBe(true)
 
-    // Host reconnects and receives finished state
+    // Host reconnects and receives in-progress SELF_PACED_QUIZ state
     const managerNew = createSocket("manager-reconnected", "manager")
     game.reconnect(managerNew)
     expect(game.manager.connected).toBe(true)
@@ -1097,6 +1100,43 @@ describe("selfPaced (exam mode with question skipping & revisiting)", () => {
       EVENTS.MANAGER.SUCCESS_RECONNECT,
     )
     const hostReconnectData = hostReconnectEvent?.data as { status: { name: string } } | undefined
-    expect(hostReconnectData?.status.name).toBe(STATUS.FINISHED)
+    expect(hostReconnectData?.status.name).toBe(STATUS.SELF_PACED_QUIZ)
+
+    // Host commands the quiz to finish
+    game.advance()
+    expect(game.started).toBe(false)
+    expect(lastStatus(alice.id)?.name).toBe(STATUS.FINISHED)
+    expect(lastStatus(bob.id)?.name).toBe(STATUS.FINISHED)
+    expect(lastStatus(managerNew.id)?.name).toBe(STATUS.FINISHED)
+  })
+
+  it("ends self-paced quiz automatically when the ultimate timer hits 0", async () => {
+    const q1 = createQuestion({ solutions: [1] })
+    const quizz = createQuizz([q1])
+    const { game, manager, sockets, lastStatus } = setup(quizz, ["Alice", "Bob"], {
+      selfPaced: true,
+      ultimateTimer: {
+        enable: true,
+        duration: 10,
+      },
+    })
+
+    const [alice] = sockets
+
+    void game.start(manager)
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(game.started).toBe(true)
+
+    // Alice answers and submits; Bob has not submitted yet
+    game.selectAnswer(alice, [1], 0)
+    game.submitQuiz(alice)
+    expect(game.started).toBe(true)
+
+    // Advance 10s so the ultimate timer expires
+    await vi.advanceTimersByTimeAsync(10000)
+
+    expect(game.started).toBe(false)
+    expect(lastStatus(manager.id)?.name).toBe(STATUS.FINISHED)
+    expect(lastStatus(alice.id)?.name).toBe(STATUS.FINISHED)
   })
 })
