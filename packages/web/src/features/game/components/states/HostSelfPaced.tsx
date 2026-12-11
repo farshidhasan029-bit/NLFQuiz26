@@ -28,6 +28,7 @@ interface PlayerProgress {
   timedOut?: boolean
   tabSwitchCount?: number
   splitScreenCount?: number
+  screenshotCount?: number
 }
 
 const formatDuration = (seconds: number): string => {
@@ -166,12 +167,14 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
       username,
       tabSwitchCount,
       splitScreenCount,
+      screenshotCount,
     }: {
       playerId: string
       username: string
       reason: string
       tabSwitchCount?: number
       splitScreenCount?: number
+      screenshotCount?: number
     }) => {
       setProgressMap((prev) => {
         const next = new Map(prev)
@@ -181,6 +184,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
             ...existing,
             tabSwitchCount: tabSwitchCount ?? existing.tabSwitchCount ?? 0,
             splitScreenCount: splitScreenCount ?? existing.splitScreenCount ?? 0,
+            screenshotCount: screenshotCount ?? existing.screenshotCount ?? 0,
           })
         } else {
           for (const [key, val] of next.entries()) {
@@ -189,6 +193,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                 ...val,
                 tabSwitchCount: tabSwitchCount ?? val.tabSwitchCount ?? 0,
                 splitScreenCount: splitScreenCount ?? val.splitScreenCount ?? 0,
+                screenshotCount: screenshotCount ?? val.screenshotCount ?? 0,
               })
               break
             }
@@ -447,6 +452,11 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                   {(prog.splitScreenCount ?? 0) > 0 && (
                     <span className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-bold text-orange-300">
                       Split: {prog.splitScreenCount}
+                    </span>
+                  )}
+                  {(prog.screenshotCount ?? 0) > 0 && (
+                    <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[11px] font-bold text-purple-300">
+                      Shot: {prog.screenshotCount}
                     </span>
                   )}
                   {prog.segment && (
