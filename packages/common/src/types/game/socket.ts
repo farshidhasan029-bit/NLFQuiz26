@@ -161,6 +161,7 @@ export interface ServerToClientEvents {
     reason: string
     tabSwitchCount?: number
     splitScreenCount?: number
+    screenshotCount?: number
   }) => void
   [EVENTS.MANAGER.PLAYER_OFFLINE_WARNING]: (_data: {
     playerId: string

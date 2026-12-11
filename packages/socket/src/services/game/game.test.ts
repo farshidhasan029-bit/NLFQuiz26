@@ -196,6 +196,7 @@ describe("joining a game", () => {
       reason: "tab_switch",
       tabSwitchCount: 1,
       splitScreenCount: 0,
+      screenshotCount: 0,
     })
   })
 })

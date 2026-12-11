@@ -96,19 +96,32 @@ const ManagerGamePage = () => {
       playerId,
       tabSwitchCount,
       splitScreenCount,
+      screenshotCount,
     }: {
       username: string
       reason: string
       playerId: string
       tabSwitchCount?: number
       splitScreenCount?: number
+      screenshotCount?: number
     }) => {
       const isSplit = reason === "screen_split"
-      const title = isSplit ? "📱 Split-screen detected" : "🔀 Tab switch detected"
-      const count = isSplit ? splitScreenCount : tabSwitchCount
-      const action = isSplit
-        ? "split their screen"
-        : "switched tabs or left the quiz window"
+      const isScreenshot = reason === "screenshot"
+      const title = isScreenshot
+        ? "📸 Screenshot attempt detected"
+        : isSplit
+          ? "📱 Split-screen detected"
+          : "🔀 Tab switch detected"
+      const count = isScreenshot
+        ? screenshotCount
+        : isSplit
+          ? splitScreenCount
+          : tabSwitchCount
+      const action = isScreenshot
+        ? "attempted to take a screenshot"
+        : isSplit
+          ? "split their screen"
+          : "switched tabs or left the quiz window"
       const toastId = `cheat-${reason}-${playerId}`
       toast(
         (toastInstance) => (

@@ -238,11 +238,30 @@ export const useAntiCheat = ({
       setTimeout(flushPendingViolation, 500)
     }
 
+    // ── Screenshot / Print detection ──────────────────────────────────────
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (!currentlyGuarded()) return
+      const isPrintScreen = e.key === "PrintScreen"
+      const isMacScreenshot =
+        e.metaKey && e.shiftKey && ["3", "4", "5"].includes(e.key)
+      const isWinSnip = e.metaKey && e.shiftKey && e.key.toLowerCase() === "s"
+      if (isPrintScreen || isMacScreenshot || isWinSnip) {
+        reportViolation("screenshot")
+      }
+    }
+
+    const onBeforePrint = () => {
+      if (!currentlyGuarded()) return
+      reportViolation("screenshot")
+    }
+
     // ── Register ───────────────────────────────────────────────────────────
     window.addEventListener("resize",           onResize)
     window.addEventListener("blur",             onBlur)
     window.addEventListener("focus",            onFocus)
     window.addEventListener("pagehide",         onPageHide)
+    window.addEventListener("keyup",            onKeyUp)
+    window.addEventListener("beforeprint",      onBeforePrint)
     document.addEventListener("visibilitychange", onVisibilityChange)
     socket.on("connect", onSocketConnect)
 
@@ -253,6 +272,8 @@ export const useAntiCheat = ({
       window.removeEventListener("blur",               onBlur)
       window.removeEventListener("focus",              onFocus)
       window.removeEventListener("pagehide",           onPageHide)
+      window.removeEventListener("keyup",              onKeyUp)
+      window.removeEventListener("beforeprint",        onBeforePrint)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       socket.off("connect", onSocketConnect)
     }
