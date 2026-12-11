@@ -11,7 +11,7 @@ import { useManagerStore } from "@razzia/web/features/game/stores/manager"
 import { SFX } from "@razzia/web/features/game/utils/constants"
 import useScreenSize from "@razzia/web/hooks/useScreenSize"
 import clsx from "clsx"
-import { Loader2, User, Users, X } from "lucide-react"
+import { Download, Loader2, User, Users, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import ReactConfetti from "react-confetti"
 import { useTranslation } from "react-i18next"
@@ -157,16 +157,47 @@ const Podium = ({ data: { subject, top } }: Props) => {
             {t("game:tapPlayerIconForEval")}
           </p>
           {players.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setShowAllPlayers(true)}
-              className="mt-1 flex items-center gap-1.5 rounded-full bg-black/40 hover:bg-black/60 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-md transition-all border border-white/10 cursor-pointer hover:scale-105 active:scale-95"
-            >
-              <Users className="size-3.5" />
-              <span>
-                {t("game:playersJoined")} ({players.length})
-              </span>
-            </button>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAllPlayers(true)}
+                className="flex items-center gap-1.5 rounded-full bg-black/40 hover:bg-black/60 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-md transition-all border border-white/10 cursor-pointer hover:scale-105 active:scale-95"
+              >
+                <Users className="size-3.5" />
+                <span>
+                  {t("game:playersJoined")} ({players.length})
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const sorted = [...players].sort((a, b) => b.points - a.points)
+                  const escapeCsv = (val: string | number) =>
+                    `"${String(val).replace(/"/g, '""')}"`
+                  const header = ["Rank", "Participant", "Segment", "Points"].join(",")
+                  const rows = sorted.map((p, idx) =>
+                    [
+                      idx + 1,
+                      escapeCsv(p.username),
+                      escapeCsv(p.segment ?? ""),
+                      p.points,
+                    ].join(","),
+                  )
+                  const csv = "\uFEFF" + [header, ...rows].join("\n")
+                  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+                  const url = URL.createObjectURL(blob)
+                  const a = document.createElement("a")
+                  a.href = url
+                  a.download = `${subject.replace(/[^a-z0-9]/gi, "_")}_results.csv`
+                  a.click()
+                  URL.revokeObjectURL(url)
+                }}
+                className="flex items-center gap-1.5 rounded-full bg-emerald-600/80 hover:bg-emerald-500 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md transition-all border border-emerald-400/30 cursor-pointer hover:scale-105 active:scale-95"
+              >
+                <Download className="size-3.5" />
+                <span>Download Excel (.csv)</span>
+              </button>
+            </div>
           )}
         </div>
 
