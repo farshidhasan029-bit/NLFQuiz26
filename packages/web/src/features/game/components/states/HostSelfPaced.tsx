@@ -7,7 +7,7 @@ import type { PlayerFullEvaluation } from "@razzia/common/types/game"
 import PlayerEvaluationModal from "@razzia/web/features/game/components/states/PlayerEvaluationModal"
 import { AlertDialog as RadixAlertDialog } from "radix-ui"
 import clsx from "clsx"
-import { Award, CheckCircle2, FastForward, Flag, Hourglass, Users } from "lucide-react"
+import { Award, CheckCircle2, FastForward, Flag, Hourglass, UserX, Users } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 
@@ -455,7 +455,26 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
                     </span>
                   )}
                 </div>
-                <span className="font-black text-white/50">{percent}%</span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (socket && gameId) {
+                        socket.emit(EVENTS.MANAGER.KICK_PLAYER, {
+                          gameId,
+                          playerId: prog.playerId,
+                        })
+                      }
+                    }}
+                    title="Kick participant"
+                    className="inline-flex items-center gap-1 rounded-full bg-red-500/20 hover:bg-red-500/40 px-2 py-0.5 text-[11px] font-bold text-red-300 transition-colors cursor-pointer"
+                  >
+                    <UserX className="size-3" />
+                    <span>Kick</span>
+                  </button>
+                  <span className="font-black text-white/50">{percent}%</span>
+                </div>
               </div>
             </div>
           )
