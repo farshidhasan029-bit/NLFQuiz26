@@ -109,7 +109,7 @@ const ManagerGamePage = () => {
       const action = isSplit
         ? "split their screen"
         : "switched tabs or left the quiz window"
-      const toastId = `cheat-${reason}-${playerId}-${Date.now()}`
+      const toastId = `cheat-${reason}-${playerId}`
       toast(
         (toastInstance) => (
           <div style={{ display: "flex", flexDirection: "column", gap: "6px", minWidth: "220px" }}>

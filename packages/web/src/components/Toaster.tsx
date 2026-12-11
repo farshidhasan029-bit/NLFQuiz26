@@ -1,7 +1,7 @@
 import { ToastBar, Toaster as ToasterRaw } from "react-hot-toast"
 
 const Toaster = () => (
-  <ToasterRaw>
+  <ToasterRaw position="top-right">
     {(t) => (
       <ToastBar
         toast={t}
