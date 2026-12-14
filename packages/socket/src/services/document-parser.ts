@@ -73,7 +73,7 @@ export const parseQuestionsFromText = (
   const answerLineRegex =
     /^(?:Correct\s*)?Ans(?:wer)?\s*[:=-]\s*([A-Ha-h]|\d+|.+)$/i
   const segmentHeaderRegex =
-    /^(?:#{1,4}\s*)?(?:Segment|Category|Section|Part|Topic|Module|Unit)\s*(?:\d+\s*)?[:\-–—]\s*(.+)$/i
+    /^(?:#{1,4}\s*)?(?:Segment|Category|Section|Part|Topic|Module|Unit)\s*(?:(?:\d+|[A-Za-z])\s*)?[:\-–—]\s*(.+)$/i
   const markdownHeaderRegex = /^#{1,4}\s+(.+)$/
   const bracketHeaderRegex = /^\[([^\]]{2,60})\]$/
 
