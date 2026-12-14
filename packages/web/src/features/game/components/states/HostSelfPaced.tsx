@@ -42,6 +42,12 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
   const { socket } = useSocket()
   const { t } = useTranslation()
 
+  const getSegmentTotal = (segment?: string) => {
+    if (!segment) return totalQuestions || questions.length
+    const count = questions.filter((q) => q.category?.trim() === segment).length
+    return count > 0 ? count : totalQuestions || questions.length
+  }
+
   const [confirmEndOpen, setConfirmEndOpen] = useState(false)
   const [selectedEvaluation, setSelectedEvaluation] =
     useState<PlayerFullEvaluation | null>(null)
@@ -54,7 +60,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
         username: p.username,
         answeredCount: 0,
         skippedCount: 0,
-        totalQuestions: totalQuestions || questions.length,
+        totalQuestions: getSegmentTotal(p.segment),
         completed: false,
         segment: p.segment,
         connected: p.connected ?? true,
@@ -112,7 +118,9 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
           username: player.username,
           answeredCount: existing?.answeredCount ?? 0,
           skippedCount: existing?.skippedCount ?? 0,
-          totalQuestions: existing?.totalQuestions ?? (totalQuestions || questions.length),
+          totalQuestions:
+            existing?.totalQuestions ??
+            getSegmentTotal(player.segment ?? existing?.segment),
           completed: existing?.completed ?? false,
           segment: player.segment ?? existing?.segment,
           connected: player.connected,
@@ -135,7 +143,7 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
             username: player.username,
             answeredCount: 0,
             skippedCount: 0,
-            totalQuestions: totalQuestions || questions.length,
+            totalQuestions: getSegmentTotal(player.segment),
             completed: false,
             segment: player.segment,
             connected: player.connected ?? true,
