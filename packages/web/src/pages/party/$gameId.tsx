@@ -307,7 +307,8 @@ const PlayerGamePage = () => {
   }
 
   return (
-    <GameWrapper statusName={status.name}>
+    <div className="select-none">
+      <GameWrapper statusName={status.name}>
       {detectScreenSplit && (
         <div className="mx-auto my-1 flex items-center justify-center gap-1.5 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white/90 drop-shadow">
           <span>🛡️</span>
@@ -315,7 +316,8 @@ const PlayerGamePage = () => {
         </div>
       )}
       {CurrentComponent && <CurrentComponent data={status.data as never} />}
-    </GameWrapper>
+      </GameWrapper>
+    </div>
   )
 }
 
