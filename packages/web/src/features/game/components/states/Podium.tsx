@@ -191,16 +191,24 @@ const Podium = ({ data: { subject, top, segmentWinners } }: Props) => {
                 type="button"
                 onClick={() => {
                   const sorted = [...players].sort((a, b) => b.points - a.points)
+                  const hasSegments = sorted.some((p) => Boolean(p.segment))
                   const escapeCsv = (val: string | number) =>
                     `"${String(val).replace(/"/g, '""')}"`
-                  const header = ["Rank", "Participant", "Segment", "Points"].join(",")
+                  const header = (
+                    hasSegments
+                      ? ["Rank", "Participant", "Segment", "Points"]
+                      : ["Rank", "Participant", "Points"]
+                  ).join(",")
                   const rows = sorted.map((p, idx) =>
-                    [
-                      idx + 1,
-                      escapeCsv(p.username),
-                      escapeCsv(p.segment ?? ""),
-                      p.points,
-                    ].join(","),
+                    (hasSegments
+                      ? [
+                          idx + 1,
+                          escapeCsv(p.username),
+                          escapeCsv(p.segment ?? ""),
+                          p.points,
+                        ]
+                      : [idx + 1, escapeCsv(p.username), p.points]
+                    ).join(","),
                   )
                   const csv = "\uFEFF" + [header, ...rows].join("\n")
                   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
