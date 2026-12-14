@@ -72,12 +72,19 @@ export const parseQuestionsFromText = (
     /^[*✓]?\s*(?:[([{]?[A-Ha-h][)\]}:.-]|\([A-Ha-h]\))\s*(.+)$/
   const answerLineRegex =
     /^(?:Correct\s*)?Ans(?:wer)?\s*[:=-]\s*([A-Ha-h]|\d+|.+)$/i
+  const segmentHeaderRegex =
+    /^(?:#{1,4}\s*)?(?:Segment|Category|Section|Part|Topic|Module|Unit)\s*(?:\d+\s*)?[:\-–—]\s*(.+)$/i
+  const markdownHeaderRegex = /^#{1,4}\s+(.+)$/
+  const bracketHeaderRegex = /^\[([^\]]{2,60})\]$/
+
+  let currentCategory: string | undefined
 
   let currentQ: {
     question: string
     answers: string[]
     solutionLetter: string | null
     solutions: number[]
+    category?: string
   } | null = null
 
   let qIndexCounter = 0
@@ -95,6 +102,23 @@ export const parseQuestionsFromText = (
     const qMatch = line.match(questionRegex)
     const ansLineMatch = line.match(answerLineRegex)
 
+    // Detect segment / category header (when not a question or option)
+    if (!qMatch && !line.match(optionRegex) && !ansLineMatch) {
+      const segMatch =
+        line.match(segmentHeaderRegex) ||
+        line.match(markdownHeaderRegex) ||
+        line.match(bracketHeaderRegex)
+      if (segMatch && segMatch[1]) {
+        if (currentQ && currentQ.answers.length >= 2) {
+          questions.push(finalizeQuestion(currentQ, qIndexCounter, bottomKeyMap))
+          qIndexCounter++
+          currentQ = null
+        }
+        currentCategory = segMatch[1].trim()
+        continue
+      }
+    }
+
     if (qMatch && !line.match(optionRegex)) {
       if (currentQ && currentQ.answers.length >= 2) {
         questions.push(finalizeQuestion(currentQ, qIndexCounter, bottomKeyMap))
@@ -105,6 +129,7 @@ export const parseQuestionsFromText = (
         answers: [],
         solutionLetter: null,
         solutions: [],
+        ...(currentCategory && { category: currentCategory }),
       };
       continue
     }
@@ -222,6 +247,7 @@ function finalizeQuestion(
     answers: string[]
     solutionLetter: string | null
     solutions: number[]
+    category?: string
   },
   qIndex: number,
   bottomKeyMap: Map<number, number>,
@@ -267,5 +293,6 @@ function finalizeQuestion(
     cooldown: 5,
     time: 20,
     maxPoints: 1000,
+    ...(q.category && { category: q.category }),
   }
 }
