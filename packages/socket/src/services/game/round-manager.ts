@@ -873,9 +873,60 @@ export class RoundManager {
       .slice(0, 3)
       .map(({ username, points }) => ({ username, points }))
 
+    const segments = this.getSegments()
+    const segmentWinners =
+      this.opts.getSettings().selfPaced && segments.length > 0
+        ? segments
+            .map((segment) => {
+              const totalQuestions = this.opts.quizz.questions.filter(
+                (q) => q.category?.trim() === segment,
+              ).length
+              const candidates = this.leaderboard
+                .filter((p) => p.segment === segment)
+                .map((p) => {
+                  const pState = this.playerPacedMap.get(p.id)
+                  const answeredCount = pState?.answers.size ?? 0
+                  const submittedAt = pState?.submittedAt ?? Infinity
+                  const timeTakenSeconds =
+                    pState?.finished &&
+                    pState?.submittedAt &&
+                    this.selfPacedStartedAt > 0
+                      ? Math.max(
+                          0,
+                          Math.round(
+                            (pState.submittedAt - this.selfPacedStartedAt) /
+                              1000,
+                          ),
+                        )
+                      : undefined
+                  return {
+                    segment,
+                    username: p.username,
+                    points: p.points,
+                    answeredCount,
+                    totalQuestions,
+                    submittedAt,
+                    timeTakenSeconds,
+                  }
+                })
+                .sort(
+                  (a, b) =>
+                    b.points - a.points ||
+                    b.answeredCount - a.answeredCount ||
+                    a.submittedAt - b.submittedAt,
+                )
+              const winner = candidates[0]
+              if (!winner) return null
+              const { submittedAt: _, ...rest } = winner
+              return rest
+            })
+            .filter((w): w is NonNullable<typeof w> => w !== null)
+        : undefined
+
     this.opts.send(this.opts.getManagerId(), STATUS.FINISHED, {
       subject: this.opts.quizz.subject,
       top,
+      ...(segmentWinners && segmentWinners.length > 0 && { segmentWinners }),
     })
 
     const hidePlayerResults = this.opts.getSettings().hidePlayerResults
@@ -885,6 +936,9 @@ export class RoundManager {
         subject: this.opts.quizz.subject,
         top: hidePlayerResults ? [] : top,
         rank: hidePlayerResults ? undefined : index + 1,
+        ...(!hidePlayerResults &&
+          segmentWinners &&
+          segmentWinners.length > 0 && { segmentWinners }),
       })
     })
   }

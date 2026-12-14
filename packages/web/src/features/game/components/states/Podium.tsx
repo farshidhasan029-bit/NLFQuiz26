@@ -104,7 +104,7 @@ const Medal = ({ rank }: { rank: number }) => {
   )
 }
 
-const Podium = ({ data: { subject, top } }: Props) => {
+const Podium = ({ data: { subject, top, segmentWinners } }: Props) => {
   const { apparition, hasSuspense } = usePodiumAnimation(top.length)
 
   const { width, height } = useScreenSize()
@@ -156,6 +156,25 @@ const Podium = ({ data: { subject, top } }: Props) => {
           <p className="text-xs sm:text-sm font-medium text-white/70 drop-shadow">
             {t("game:tapPlayerIconForEval")}
           </p>
+          {segmentWinners && segmentWinners.length > 0 && (
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              {segmentWinners.map((w) => (
+                <div
+                  key={w.segment}
+                  className="flex items-center gap-2 rounded-xl bg-black/50 px-3 py-1.5 text-xs font-bold text-white border border-amber-400/30 shadow-md backdrop-blur-md"
+                >
+                  <span className="rounded bg-indigo-500/80 px-1.5 py-0.5 text-[11px]">
+                    {w.segment}
+                  </span>
+                  <span className="text-amber-300">🏆 {w.username}</span>
+                  <span className="text-white/70">
+                    ({w.answeredCount}/{w.totalQuestions}) • {w.points} pts
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
           {players.length > 0 && (
             <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
               <button

@@ -69,6 +69,14 @@ export interface CommonStatusDataMap {
     subject: string
     top: Array<Pick<Player, "username" | "points">>
     rank?: number
+    segmentWinners?: Array<{
+      segment: string
+      username: string
+      points: number
+      answeredCount: number
+      totalQuestions: number
+      timeTakenSeconds?: number
+    }>
   }
   SUMMARY: { subject: string; totalPlayers: number; totalQuestions: number }
 }
