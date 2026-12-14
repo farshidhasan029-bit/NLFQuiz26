@@ -78,18 +78,22 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
         const next = new Map(prev)
         let prevConnected = true
         let prevTimedOut = false
+        let prevSegment: string | undefined
         for (const [key, val] of next.entries()) {
           if (val.username === data.username && key !== data.playerId) {
             prevConnected = val.connected ?? true
             prevTimedOut = val.timedOut ?? false
+            prevSegment = val.segment
             next.delete(key)
           } else if (key === data.playerId) {
             prevConnected = val.connected ?? true
             prevTimedOut = val.timedOut ?? false
+            prevSegment = val.segment
           }
         }
         next.set(data.playerId, {
           ...data,
+          segment: data.segment ?? prevSegment,
           connected: data.connected ?? prevConnected,
           timedOut: data.timedOut ?? prevTimedOut,
         })
@@ -400,6 +404,11 @@ const HostSelfPaced = ({ data: { questions, totalQuestions } }: Props) => {
 
                 <div className="mt-3 flex items-center justify-between text-xs text-white/70">
                   <span>
+                    {prog.segment ? (
+                      <span className="mr-1.5 rounded bg-indigo-500/80 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                        {prog.segment}
+                      </span>
+                    ) : null}
                     {prog.answeredCount} / {totalQ} {t("game:answered")}
                   </span>
                   {prog.skippedCount > 0 && (

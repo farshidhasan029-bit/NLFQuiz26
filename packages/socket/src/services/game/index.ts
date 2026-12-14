@@ -276,12 +276,16 @@ class Game {
       }
     }
 
+    const segments = this.round.getSegments()
+    const resolvedSegment =
+      segment?.trim() || (segments.length > 0 ? segments[0] : undefined)
+
     const error = this.playerManager.join(
       socket,
       chosenUsername,
       deviceId,
       extraJoinData,
-      segment,
+      resolvedSegment,
     )
     if (error) {
       return error
