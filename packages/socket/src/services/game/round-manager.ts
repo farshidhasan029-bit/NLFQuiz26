@@ -454,10 +454,13 @@ export class RoundManager {
   }
 
   getSelfPacedPayload(segment?: string) {
-    const hasSegments = this.getSegments().length > 0
+    const segments = this.getSegments()
+    const targetSegment = segment?.trim() || segments[0]
     const questions =
-      segment && hasSegments
-        ? this.sanitizedQuestions.filter((q) => q.category?.trim() === segment)
+      segments.length > 0 && targetSegment
+        ? this.sanitizedQuestions.filter(
+            (q) => q.category?.trim() === targetSegment,
+          )
         : this.sanitizedQuestions
 
     return {
