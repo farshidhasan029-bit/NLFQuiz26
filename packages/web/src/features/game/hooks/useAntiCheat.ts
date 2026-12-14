@@ -238,7 +238,21 @@ export const useAntiCheat = ({
       setTimeout(flushPendingViolation, 500)
     }
 
-    // ── Screenshot / Print detection ──────────────────────────────────────
+    // ── Screenshot / Print / Copy deterrence ──────────────────────────────
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!currentlyGuarded()) return
+      const isPrintScreen = e.key === "PrintScreen"
+      const isMacScreenshot =
+        e.metaKey && e.shiftKey && ["3", "4", "5"].includes(e.key)
+      const isWinSnip = e.metaKey && e.shiftKey && e.key.toLowerCase() === "s"
+      const isPrint = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "p"
+      if (isPrintScreen || isMacScreenshot || isWinSnip || isPrint) {
+        e.preventDefault()
+        e.stopPropagation()
+        reportViolation("screenshot")
+      }
+    }
+
     const onKeyUp = (e: KeyboardEvent) => {
       if (!currentlyGuarded()) return
       const isPrintScreen = e.key === "PrintScreen"
@@ -246,8 +260,22 @@ export const useAntiCheat = ({
         e.metaKey && e.shiftKey && ["3", "4", "5"].includes(e.key)
       const isWinSnip = e.metaKey && e.shiftKey && e.key.toLowerCase() === "s"
       if (isPrintScreen || isMacScreenshot || isWinSnip) {
+        e.preventDefault()
+        if (isPrintScreen) {
+          navigator.clipboard?.writeText?.("").catch(() => {})
+        }
         reportViolation("screenshot")
       }
+    }
+
+    const onContextMenu = (e: MouseEvent) => {
+      if (!currentlyGuarded()) return
+      e.preventDefault()
+    }
+
+    const onCopyOrCut = (e: ClipboardEvent) => {
+      if (!currentlyGuarded()) return
+      e.preventDefault()
     }
 
     const onBeforePrint = () => {
@@ -260,8 +288,12 @@ export const useAntiCheat = ({
     window.addEventListener("blur",             onBlur)
     window.addEventListener("focus",            onFocus)
     window.addEventListener("pagehide",         onPageHide)
-    window.addEventListener("keyup",            onKeyUp)
+    window.addEventListener("keydown",          onKeyDown, true)
+    window.addEventListener("keyup",            onKeyUp, true)
     window.addEventListener("beforeprint",      onBeforePrint)
+    document.addEventListener("contextmenu",    onContextMenu)
+    document.addEventListener("copy",           onCopyOrCut)
+    document.addEventListener("cut",            onCopyOrCut)
     document.addEventListener("visibilitychange", onVisibilityChange)
     socket.on("connect", onSocketConnect)
 
@@ -272,8 +304,12 @@ export const useAntiCheat = ({
       window.removeEventListener("blur",               onBlur)
       window.removeEventListener("focus",              onFocus)
       window.removeEventListener("pagehide",           onPageHide)
-      window.removeEventListener("keyup",              onKeyUp)
+      window.removeEventListener("keydown",            onKeyDown, true)
+      window.removeEventListener("keyup",              onKeyUp, true)
       window.removeEventListener("beforeprint",        onBeforePrint)
+      document.removeEventListener("contextmenu",      onContextMenu)
+      document.removeEventListener("copy",             onCopyOrCut)
+      document.removeEventListener("cut",              onCopyOrCut)
       document.removeEventListener("visibilitychange", onVisibilityChange)
       socket.off("connect", onSocketConnect)
     }

@@ -347,3 +347,9 @@ button:not(:disabled),
 .animate-float-reaction {
   animation: floatUpReaction 2.5s ease-out forwards;
 }
+
+@media print {
+  body {
+    display: none !important;
+  }
+}
