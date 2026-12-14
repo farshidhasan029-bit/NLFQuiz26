@@ -32,12 +32,30 @@ interface Props {
 }
 
 const SelfPacedQuiz = ({ data: { questions, savedAnswers } }: Props) => {
-  const { socket } = useSocket()
+  const { socket, isConnected } = useSocket()
   const { gameId } = usePlayerStore()
   const { t } = useTranslation()
 
+  const storageKey = gameId ? `self_paced_answers_${gameId}` : null
+
   const [answers, setAnswers] = useState<Map<number, number[]>>(() => {
     const init = new Map<number, number[]>()
+    if (storageKey && typeof localStorage !== "undefined") {
+      try {
+        const raw = localStorage.getItem(storageKey)
+        if (raw) {
+          const parsed = JSON.parse(raw) as Record<string, number[]>
+          for (const [key, val] of Object.entries(parsed)) {
+            const idx = Number(key)
+            if (!Number.isNaN(idx) && Array.isArray(val) && val.length > 0) {
+              init.set(idx, val)
+            }
+          }
+        }
+      } catch {
+        /* empty */
+      }
+    }
     if (savedAnswers) {
       for (const [key, val] of Object.entries(savedAnswers)) {
         const idx = Number(key)
@@ -48,6 +66,33 @@ const SelfPacedQuiz = ({ data: { questions, savedAnswers } }: Props) => {
     }
     return init
   })
+
+  // Persist answers locally so offline answers survive refresh/reconnect
+  useEffect(() => {
+    if (!storageKey || typeof localStorage === "undefined") return
+    try {
+      const obj: Record<number, number[]> = {}
+      for (const [k, v] of answers.entries()) {
+        obj[k] = v
+      }
+      localStorage.setItem(storageKey, JSON.stringify(obj))
+    } catch {
+      /* empty */
+    }
+  }, [answers, storageKey])
+
+  // Sync all local answers to the server whenever socket reconnects
+  useEffect(() => {
+    if (!isConnected || !socket || !gameId) return
+    for (const [qIndex, answerKeys] of answers.entries()) {
+      if (answerKeys.length === 0) continue
+      const serverQIndex = questions[qIndex]?.originalIndex ?? qIndex
+      socket.emit(EVENTS.PLAYER.SELECTED_ANSWER, {
+        gameId,
+        data: { answerKeys, questionIndex: serverQIndex },
+      })
+    }
+  }, [isConnected, socket, gameId, answers, questions])
 
   useEffect(() => {
     if (!savedAnswers) return
@@ -138,6 +183,7 @@ const SelfPacedQuiz = ({ data: { questions, savedAnswers } }: Props) => {
     setIsSubmitted(true)
     if (typeof localStorage !== "undefined" && gameId) {
       localStorage.setItem(`quiz_submitted_${gameId}`, "true")
+      localStorage.removeItem(`self_paced_answers_${gameId}`)
     }
     if (socket && gameId) {
       socket.emit(EVENTS.PLAYER.SUBMIT_QUIZ, { gameId })
