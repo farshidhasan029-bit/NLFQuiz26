@@ -283,6 +283,11 @@ export const useAntiCheat = ({
       reportViolation("screenshot")
     }
 
+    const onNativeScreenshot = () => {
+      if (!currentlyGuarded()) return
+      reportViolation("screenshot")
+    }
+
     // ── Register ───────────────────────────────────────────────────────────
     window.addEventListener("resize",           onResize)
     window.addEventListener("blur",             onBlur)
@@ -291,6 +296,7 @@ export const useAntiCheat = ({
     window.addEventListener("keydown",          onKeyDown, true)
     window.addEventListener("keyup",            onKeyUp, true)
     window.addEventListener("beforeprint",      onBeforePrint)
+    window.addEventListener("native-screenshot", onNativeScreenshot)
     document.addEventListener("contextmenu",    onContextMenu)
     document.addEventListener("copy",           onCopyOrCut)
     document.addEventListener("cut",            onCopyOrCut)
@@ -307,6 +313,7 @@ export const useAntiCheat = ({
       window.removeEventListener("keydown",            onKeyDown, true)
       window.removeEventListener("keyup",              onKeyUp, true)
       window.removeEventListener("beforeprint",        onBeforePrint)
+      window.removeEventListener("native-screenshot",  onNativeScreenshot)
       document.removeEventListener("contextmenu",      onContextMenu)
       document.removeEventListener("copy",             onCopyOrCut)
       document.removeEventListener("cut",              onCopyOrCut)
