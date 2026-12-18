@@ -7,7 +7,7 @@ const Background = ({ children }: PropsWithChildren) => {
   const appName = branding?.appName ?? "NLF26"
 
   return (
-    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-[#0a0e1a] to-[#0f172a] px-4 py-8 text-slate-100">
+    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-x-hidden overflow-y-auto bg-gradient-to-br from-slate-950 via-[#0a0e1a] to-[#0f172a] px-4 py-8 text-slate-100">
       {/* Dynamic Ambient Glowing Orbs */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="animate-orb-1 absolute -top-[15vmin] -left-[15vmin] h-[70vmin] w-[70vmin] rounded-full bg-indigo-600/25 blur-[110px]" />
@@ -19,7 +19,7 @@ const Background = ({ children }: PropsWithChildren) => {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(5,7,15,0.7)_100%)]" />
       </div>
 
-      <div className="z-10 flex flex-col items-center">
+      <div className="z-10 flex w-full max-w-full flex-col items-center">
         {branding?.logo ? (
           <img
             src={branding.logo}
