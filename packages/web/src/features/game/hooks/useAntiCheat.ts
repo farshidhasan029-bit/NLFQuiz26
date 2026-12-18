@@ -2,7 +2,7 @@ import type { AntiCheatMode } from "@razzia/common/types/game"
 import { EVENTS } from "@razzia/common/constants"
 import { STATUS, type Status } from "@razzia/common/types/game/status"
 import { useSocket } from "@razzia/web/features/game/contexts/socket-context"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 interface AntiCheatOptions {
   enabled: boolean
@@ -50,6 +50,9 @@ export const useAntiCheat = ({
   mode = "kick",
 }: AntiCheatOptions) => {
   const { socket } = useSocket()
+  const [isBlurred, setIsBlurred] = useState(false)
+  const blurReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const screenRecordingRef = useRef(false)
 
   // ── Persistent refs (survive status transitions) ──────────────────────────
   const reportedRef        = useRef(false)              // kick mode: reported once
@@ -81,12 +84,24 @@ export const useAntiCheat = ({
     } else if (!guarded) {
       guardedSinceRef.current = null
       if (blurTimerRef.current) { clearTimeout(blurTimerRef.current); blurTimerRef.current = null }
+      if (blurReleaseTimerRef.current) { clearTimeout(blurReleaseTimerRef.current); blurReleaseTimerRef.current = null }
     }
   }, [statusName, gameId])
 
   // Main effect — register listeners ONCE per mount (not on every status change)
   useEffect(() => {
     if (!enabled || !gameId) return
+
+    const triggerTimedBlur = (durationMs = 3000) => {
+      setIsBlurred(true)
+      if (blurReleaseTimerRef.current) clearTimeout(blurReleaseTimerRef.current)
+      blurReleaseTimerRef.current = setTimeout(() => {
+        blurReleaseTimerRef.current = null
+        if (!screenRecordingRef.current && document.hasFocus() && document.visibilityState === "visible") {
+          setIsBlurred(false)
+        }
+      }, durationMs)
+    }
 
     // ── Core helpers ───────────────────────────────────────────────────────
     const currentlyGuarded = () =>
@@ -178,6 +193,7 @@ export const useAntiCheat = ({
     // Window blur fires when the user switches app/window (not on element focus changes)
     const onBlur = () => {
       if (!currentlyGuarded()) return
+      setIsBlurred(true)
 
       if (blurTimerRef.current) clearTimeout(blurTimerRef.current)
 
@@ -198,6 +214,10 @@ export const useAntiCheat = ({
     // ── Focus ──────────────────────────────────────────────────────────────
     const onFocus = () => {
       if (blurTimerRef.current) { clearTimeout(blurTimerRef.current); blurTimerRef.current = null }
+      if (blurReleaseTimerRef.current) { clearTimeout(blurReleaseTimerRef.current); blurReleaseTimerRef.current = null }
+      if (!screenRecordingRef.current && !blurReleaseTimerRef.current) {
+        setIsBlurred(false)
+      }
 
       returnGraceUntilRef.current = Date.now() + RETURN_GRACE_MS
 
@@ -211,6 +231,10 @@ export const useAntiCheat = ({
 
       if (document.visibilityState === "visible") {
         if (blurTimerRef.current) { clearTimeout(blurTimerRef.current); blurTimerRef.current = null }
+      if (blurReleaseTimerRef.current) { clearTimeout(blurReleaseTimerRef.current); blurReleaseTimerRef.current = null }
+        if (!screenRecordingRef.current && !blurReleaseTimerRef.current) {
+          setIsBlurred(false)
+        }
 
         returnGraceUntilRef.current = Date.now() + RETURN_GRACE_MS
 
@@ -249,6 +273,7 @@ export const useAntiCheat = ({
       if (isPrintScreen || isMacScreenshot || isWinSnip || isPrint) {
         e.preventDefault()
         e.stopPropagation()
+        triggerTimedBlur(3000)
         reportViolation("screenshot")
       }
     }
@@ -261,6 +286,7 @@ export const useAntiCheat = ({
       const isWinSnip = e.metaKey && e.shiftKey && e.key.toLowerCase() === "s"
       if (isPrintScreen || isMacScreenshot || isWinSnip) {
         e.preventDefault()
+        triggerTimedBlur(3000)
         if (isPrintScreen) {
           navigator.clipboard?.writeText?.("").catch(() => {})
         }
@@ -280,12 +306,24 @@ export const useAntiCheat = ({
 
     const onBeforePrint = () => {
       if (!currentlyGuarded()) return
+      triggerTimedBlur(3000)
       reportViolation("screenshot")
     }
 
     const onNativeScreenshot = () => {
       if (!currentlyGuarded()) return
+      triggerTimedBlur(3000)
       reportViolation("screenshot")
+    }
+
+    const onNativeScreenRecording = (e: Event) => {
+      const captured = Boolean((e as CustomEvent<{ captured?: boolean }>).detail?.captured)
+      screenRecordingRef.current = captured
+      if (!currentlyGuarded()) return
+      setIsBlurred(captured)
+      if (captured) {
+        reportViolation("screenshot")
+      }
     }
 
     // ── Register ───────────────────────────────────────────────────────────
@@ -297,6 +335,7 @@ export const useAntiCheat = ({
     window.addEventListener("keyup",            onKeyUp, true)
     window.addEventListener("beforeprint",      onBeforePrint)
     window.addEventListener("native-screenshot", onNativeScreenshot)
+    window.addEventListener("native-screen-recording", onNativeScreenRecording)
     document.addEventListener("contextmenu",    onContextMenu)
     document.addEventListener("copy",           onCopyOrCut)
     document.addEventListener("cut",            onCopyOrCut)
@@ -306,6 +345,7 @@ export const useAntiCheat = ({
     return () => {
       clearInterval(intervalId)
       if (blurTimerRef.current) { clearTimeout(blurTimerRef.current); blurTimerRef.current = null }
+      if (blurReleaseTimerRef.current) { clearTimeout(blurReleaseTimerRef.current); blurReleaseTimerRef.current = null }
       window.removeEventListener("resize",             onResize)
       window.removeEventListener("blur",               onBlur)
       window.removeEventListener("focus",              onFocus)
@@ -314,6 +354,7 @@ export const useAntiCheat = ({
       window.removeEventListener("keyup",              onKeyUp, true)
       window.removeEventListener("beforeprint",        onBeforePrint)
       window.removeEventListener("native-screenshot",  onNativeScreenshot)
+      window.removeEventListener("native-screen-recording", onNativeScreenRecording)
       document.removeEventListener("contextmenu",      onContextMenu)
       document.removeEventListener("copy",             onCopyOrCut)
       document.removeEventListener("cut",              onCopyOrCut)
@@ -322,4 +363,6 @@ export const useAntiCheat = ({
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, gameId, socket])
+
+  return { isBlurred }
 }

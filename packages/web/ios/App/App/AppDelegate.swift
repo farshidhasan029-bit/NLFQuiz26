@@ -13,6 +13,17 @@ class AppDelegate: NSObject, UIApplicationDelegate {
                 rootVC.bridge?.eval(js: "window.dispatchEvent(new CustomEvent('native-screenshot'));")
             }
         }
+        NotificationCenter.default.addObserver(
+            forName: UIScreen.capturedDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            let captured = UIScreen.main.isCaptured ? "true" : "false"
+            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let rootVC = windowScene.windows.first?.rootViewController as? CAPBridgeViewController {
+                rootVC.bridge?.eval(js: "window.dispatchEvent(new CustomEvent('native-screen-recording', { detail: { captured: \(captured) } }));")
+            }
+        }
         return true
     }
 

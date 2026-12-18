@@ -34,7 +34,7 @@ const PlayerGamePage = () => {
 
   useSocketConnection()
   useWakeLock()
-  useAntiCheat({
+  const { isBlurred } = useAntiCheat({
     enabled: detectScreenSplit,
     gameId: gameIdParam,
     statusName: status?.name,
@@ -307,16 +307,27 @@ const PlayerGamePage = () => {
   }
 
   return (
-    <div className="select-none">
-      <GameWrapper statusName={status.name}>
-      {detectScreenSplit && (
-        <div className="mx-auto my-1 flex items-center justify-center gap-1.5 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white/90 drop-shadow">
-          <span>🛡️</span>
-          <span>{t("game:antiCheat.banner")}</span>
+    <div className="relative select-none">
+      <div className={isBlurred ? "blur-2xl pointer-events-none transition-all duration-150" : "transition-all duration-150"}>
+        <GameWrapper statusName={status.name}>
+          {detectScreenSplit && (
+            <div className="mx-auto my-1 flex items-center justify-center gap-1.5 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white/90 drop-shadow">
+              <span>🛡️</span>
+              <span>{t("game:antiCheat.banner")}</span>
+            </div>
+          )}
+          {CurrentComponent && <CurrentComponent data={status.data as never} />}
+        </GameWrapper>
+      </div>
+      {isBlurred && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/60 backdrop-blur-md text-white text-center px-6">
+          <div className="text-4xl mb-3">🔒</div>
+          <h2 className="text-2xl font-black">Screen Protected</h2>
+          <p className="mt-2 max-w-sm text-sm text-white/80">
+            Screenshots, screen recording, and switching away are not allowed during the quiz.
+          </p>
         </div>
       )}
-      {CurrentComponent && <CurrentComponent data={status.data as never} />}
-      </GameWrapper>
     </div>
   )
 }
