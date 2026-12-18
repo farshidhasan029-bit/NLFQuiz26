@@ -1,4 +1,7 @@
+import { Capacitor } from "@capacitor/core"
+import { BarcodeScanner } from "@capacitor-mlkit/barcode-scanning"
 import Button from "@razzia/web/components/Button"
+import { QrCode } from "lucide-react"
 import Card from "@razzia/web/components/Card"
 import PinInput from "@razzia/web/components/PinInput"
 import { checkInviteCode } from "@razzia/web/features/game/queries"
@@ -41,6 +44,33 @@ const Room = () => {
     check(invitation.replace(/\s/gu, ""))
   }
 
+  const handleScanQr = async () => {
+    try {
+      const { camera } = await BarcodeScanner.requestPermissions()
+      if (camera !== "granted" && camera !== "limited") {
+        toast.error("Camera permission is required to scan QR codes.")
+        return
+      }
+      const { barcodes } = await BarcodeScanner.scan()
+      const raw = barcodes[0]?.rawValue?.trim()
+      if (!raw) return
+      let pin = raw
+      try {
+        const url = new URL(raw)
+        pin = url.searchParams.get("pin") ?? raw
+      } catch {
+        // Not a URL, use raw value as PIN
+      }
+      const cleaned = pin.replace(/\s/gu, "")
+      if (cleaned) {
+        setInvitation(cleaned)
+        check(cleaned)
+      }
+    } catch {
+      toast.error("Could not scan QR code.")
+    }
+  }
+
   useEffect(() => {
     // Auto-join when ?pin= is in the URL (e.g. from a QR code scan).
     // Track by value so a new QR code (different pin) is always re-checked.
@@ -64,6 +94,17 @@ const Room = () => {
         <Button type="submit" className="mt-5" disabled={isPending}>
           {t("common:submit")}
         </Button>
+        {Capacitor.isNativePlatform() && (
+          <Button
+            type="button"
+            onClick={handleScanQr}
+            disabled={isPending}
+            className="mt-2.5 flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-white"
+          >
+            <QrCode className="size-4" />
+            <span>Scan QR Code</span>
+          </Button>
+        )}
       </form>
     </Card>
   )
