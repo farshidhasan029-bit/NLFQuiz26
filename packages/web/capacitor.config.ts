@@ -5,6 +5,8 @@ const config: CapacitorConfig = {
   appName: "NLFQuiz",
   webDir: "dist",
   server: {
+    url: "https://nlfquiz26.onrender.com",
+    cleartext: false,
     androidScheme: "https",
   },
 }
