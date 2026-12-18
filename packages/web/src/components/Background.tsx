@@ -36,13 +36,13 @@ const Background = ({ children }: PropsWithChildren) => {
                 alt="BAULC"
               />
             </div>
-            {/* Beside that: NLF 26 */}
+            {/* Beside that: NLF Season 4 */}
             <div className="flex items-baseline font-black tracking-tight">
               <span className="text-4xl sm:text-5xl font-black text-white drop-shadow-[0_2px_10px_rgba(255,255,255,0.25)]">
                 NLF
               </span>
-              <span className="ml-2 text-4xl sm:text-5xl font-black bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(99,102,241,0.4)]">
-                26
+              <span className="ml-2 text-3xl sm:text-5xl font-black bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_2px_10px_rgba(99,102,241,0.4)]">
+                Season 4
               </span>
             </div>
           </div>
