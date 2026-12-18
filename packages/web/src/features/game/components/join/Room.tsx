@@ -51,6 +51,14 @@ const Room = () => {
         toast.error("Camera permission is required to scan QR codes.")
         return
       }
+      if (Capacitor.getPlatform() === "android") {
+        const { available } =
+          await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable()
+        if (!available) {
+          toast("Installing QR scanner module...")
+          await BarcodeScanner.installGoogleBarcodeScannerModule()
+        }
+      }
       const { barcodes } = await BarcodeScanner.scan()
       const raw = barcodes[0]?.rawValue?.trim()
       if (!raw) return
@@ -66,8 +74,9 @@ const Room = () => {
         setInvitation(cleaned)
         check(cleaned)
       }
-    } catch {
-      toast.error("Could not scan QR code.")
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not scan QR code."
+      toast.error(msg || "Could not scan QR code.")
     }
   }
 
