@@ -328,6 +328,7 @@ export const useAntiCheat = ({
 
     // ── Register ───────────────────────────────────────────────────────────
     window.addEventListener("resize",           onResize)
+    window.visualViewport?.addEventListener("resize", onResize)
     window.addEventListener("blur",             onBlur)
     window.addEventListener("focus",            onFocus)
     window.addEventListener("pagehide",         onPageHide)
@@ -347,6 +348,7 @@ export const useAntiCheat = ({
       if (blurTimerRef.current) { clearTimeout(blurTimerRef.current); blurTimerRef.current = null }
       if (blurReleaseTimerRef.current) { clearTimeout(blurReleaseTimerRef.current); blurReleaseTimerRef.current = null }
       window.removeEventListener("resize",             onResize)
+      window.visualViewport?.removeEventListener("resize", onResize)
       window.removeEventListener("blur",               onBlur)
       window.removeEventListener("focus",              onFocus)
       window.removeEventListener("pagehide",           onPageHide)
