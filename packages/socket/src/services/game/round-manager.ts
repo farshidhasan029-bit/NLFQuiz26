@@ -874,14 +874,14 @@ export class RoundManager {
       .map(({ username, points }) => ({ username, points }))
 
     const segments = this.getSegments()
-    const segmentWinners =
+    const segmentLeaderboards =
       this.opts.getSettings().selfPaced && segments.length > 0
         ? segments
             .map((segment) => {
               const totalQuestions = this.opts.quizz.questions.filter(
                 (q) => q.category?.trim() === segment,
               ).length
-              const candidates = this.leaderboard
+              const topList = this.leaderboard
                 .filter((p) => p.segment === segment)
                 .map((p) => {
                   const pState = this.playerPacedMap.get(p.id)
@@ -900,11 +900,9 @@ export class RoundManager {
                         )
                       : undefined
                   return {
-                    segment,
                     username: p.username,
                     points: p.points,
                     answeredCount,
-                    totalQuestions,
                     submittedAt,
                     timeTakenSeconds,
                   }
@@ -915,18 +913,26 @@ export class RoundManager {
                     b.answeredCount - a.answeredCount ||
                     a.submittedAt - b.submittedAt,
                 )
-              const winner = candidates[0]
-              if (!winner) return null
-              const { submittedAt: _, ...rest } = winner
-              return rest
+                .slice(0, 5)
+                .map(({ submittedAt: _, ...rest }) => rest)
+              if (topList.length === 0) return null
+              return { segment, totalQuestions, top: topList }
             })
-            .filter((w): w is NonNullable<typeof w> => w !== null)
+            .filter((s): s is NonNullable<typeof s> => s !== null)
         : undefined
+
+    const segmentWinners = segmentLeaderboards?.map((s) => ({
+      segment: s.segment,
+      totalQuestions: s.totalQuestions,
+      ...s.top[0],
+    }))
 
     this.opts.send(this.opts.getManagerId(), STATUS.FINISHED, {
       subject: this.opts.quizz.subject,
       top,
       ...(segmentWinners && segmentWinners.length > 0 && { segmentWinners }),
+      ...(segmentLeaderboards &&
+        segmentLeaderboards.length > 0 && { segmentLeaderboards }),
     })
 
     const hidePlayerResults = this.opts.getSettings().hidePlayerResults
@@ -939,6 +945,9 @@ export class RoundManager {
         ...(!hidePlayerResults &&
           segmentWinners &&
           segmentWinners.length > 0 && { segmentWinners }),
+        ...(!hidePlayerResults &&
+          segmentLeaderboards &&
+          segmentLeaderboards.length > 0 && { segmentLeaderboards }),
       })
     })
   }

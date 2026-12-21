@@ -77,6 +77,16 @@ export interface CommonStatusDataMap {
       totalQuestions: number
       timeTakenSeconds?: number
     }>
+    segmentLeaderboards?: Array<{
+      segment: string
+      totalQuestions: number
+      top: Array<{
+        username: string
+        points: number
+        answeredCount: number
+        timeTakenSeconds?: number
+      }>
+    }>
   }
   SUMMARY: { subject: string; totalPlayers: number; totalQuestions: number }
 }

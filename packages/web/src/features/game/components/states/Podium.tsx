@@ -104,7 +104,9 @@ const Medal = ({ rank }: { rank: number }) => {
   )
 }
 
-const Podium = ({ data: { subject, top, segmentWinners } }: Props) => {
+const Podium = ({
+  data: { subject, top, segmentWinners, segmentLeaderboards },
+}: Props) => {
   const { apparition, hasSuspense } = usePodiumAnimation(top.length)
 
   const { width, height } = useScreenSize()
@@ -156,26 +158,71 @@ const Podium = ({ data: { subject, top, segmentWinners } }: Props) => {
           <p className="text-xs sm:text-sm font-medium text-white/70 drop-shadow">
             {t("game:tapPlayerIconForEval")}
           </p>
-          {segmentWinners && segmentWinners.length > 0 && (
-            <div className="mt-2 flex flex-wrap justify-center gap-2">
-              {segmentWinners.map((w) => (
+          {segmentLeaderboards && segmentLeaderboards.length > 0 ? (
+            <div className="mt-3 grid w-full max-w-4xl grid-cols-1 gap-3 sm:grid-cols-2">
+              {segmentLeaderboards.map((board) => (
                 <div
-                  key={w.segment}
-                  className="flex items-center gap-2 rounded-xl bg-black/50 px-3 py-1.5 text-xs font-bold text-white border border-amber-400/30 shadow-md backdrop-blur-md"
+                  key={board.segment}
+                  className="rounded-2xl bg-black/50 p-3.5 text-left text-white border border-white/15 shadow-xl backdrop-blur-md"
                 >
-                  <span className="rounded bg-indigo-500/80 px-1.5 py-0.5 text-[11px]">
-                    {w.segment}
-                  </span>
-                  <span className="text-amber-300">🏆 {w.username}</span>
-                  <span className="text-white/70">
-                    ({w.answeredCount}/{w.totalQuestions}) • {w.points} pts
-                    {w.timeTakenSeconds !== undefined
-                      ? ` • ${w.timeTakenSeconds}s`
-                      : ""}
-                  </span>
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="rounded-lg bg-indigo-500/80 px-2.5 py-0.5 text-xs font-black">
+                      {board.segment} — Top 5
+                    </span>
+                    <span className="text-[11px] text-white/60">
+                      {board.totalQuestions} Qs
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    {board.top.map((entry, idx) => (
+                      <div
+                        key={entry.username}
+                        className="flex items-center justify-between rounded-xl bg-white/5 px-2.5 py-1.5 text-xs"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-black text-amber-300">
+                            #{idx + 1}
+                          </span>
+                          <span className="truncate font-bold">
+                            {entry.username}
+                          </span>
+                        </div>
+                        <span className="shrink-0 text-white/75">
+                          {entry.points} pts ({entry.answeredCount}/
+                          {board.totalQuestions})
+                          {entry.timeTakenSeconds !== undefined
+                            ? ` • ${entry.timeTakenSeconds}s`
+                            : ""}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
+          ) : (
+            segmentWinners &&
+            segmentWinners.length > 0 && (
+              <div className="mt-2 flex flex-wrap justify-center gap-2">
+                {segmentWinners.map((w) => (
+                  <div
+                    key={w.segment}
+                    className="flex items-center gap-2 rounded-xl bg-black/50 px-3 py-1.5 text-xs font-bold text-white border border-amber-400/30 shadow-md backdrop-blur-md"
+                  >
+                    <span className="rounded bg-indigo-500/80 px-1.5 py-0.5 text-[11px]">
+                      {w.segment}
+                    </span>
+                    <span className="text-amber-300">🏆 {w.username}</span>
+                    <span className="text-white/70">
+                      ({w.answeredCount}/{w.totalQuestions}) • {w.points} pts
+                      {w.timeTakenSeconds !== undefined
+                        ? ` • ${w.timeTakenSeconds}s`
+                        : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )
           )}
 
           {players.length > 0 && (
