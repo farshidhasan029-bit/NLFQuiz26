@@ -169,6 +169,9 @@ const Podium = ({ data: { subject, top, segmentWinners } }: Props) => {
                   <span className="text-amber-300">🏆 {w.username}</span>
                   <span className="text-white/70">
                     ({w.answeredCount}/{w.totalQuestions}) • {w.points} pts
+                    {w.timeTakenSeconds !== undefined
+                      ? ` • ${w.timeTakenSeconds}s`
+                      : ""}
                   </span>
                 </div>
               ))}
