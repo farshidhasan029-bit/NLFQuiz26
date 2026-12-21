@@ -16,4 +16,5 @@ export const joinGame = (json: {
   username?: string
   deviceId?: string
   deviceJoinCount?: number
+  segment?: string
 }) => unwrap(api.games.join.$post({ json }))
