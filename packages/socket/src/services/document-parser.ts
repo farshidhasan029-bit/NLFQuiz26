@@ -47,10 +47,17 @@ export const parseQuestionsFromText = (
   rawText: string,
   fallbackTitle = "Imported Quiz",
 ): QuizzValidated => {
-  const lines = rawText
+  const expandedText = rawText
     .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
+    .flatMap((line) => {
+      if (line.includes("|")) {
+        return line.split("|").map((cell) => cell.trim())
+      }
+      return [line.trim()]
+    })
+    .filter((l) => l && !/^[-:\s]+$/.test(l))
+
+  const lines = expandedText
 
   // Extract subject title from fallback or first header line
   let subject = fallbackTitle.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ")
