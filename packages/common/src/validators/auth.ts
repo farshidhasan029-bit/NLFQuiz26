@@ -22,6 +22,7 @@ export const joinTicketClaimsValidator = z.object({
   gameId: z.string().min(1),
   username: usernameValidator.optional(),
   deviceId: z.string().optional(),
+  segment: z.string().optional(),
   iat: z.number(),
   exp: z.number(),
 })
