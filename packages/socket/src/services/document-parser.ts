@@ -47,17 +47,39 @@ export const parseQuestionsFromText = (
   rawText: string,
   fallbackTitle = "Imported Quiz",
 ): QuizzValidated => {
-  const expandedText = rawText
-    .split(/\r?\n/)
-    .flatMap((line) => {
-      if (line.includes("|")) {
-        return line.split("|").map((cell) => cell.trim())
-      }
-      return [line.trim()]
-    })
-    .filter((l) => l && !/^[-:\s]+$/.test(l))
+  const rawLines = rawText.split(/\r?\n/)
+  const lines: string[] = []
+  let tableCols: string[][] = []
 
-  const lines = expandedText
+  const flushTable = () => {
+    for (const col of tableCols) {
+      for (const cell of col) {
+        if (cell && !/^[-:\s]+$/.test(cell)) {
+          lines.push(cell)
+        }
+      }
+    }
+    tableCols = []
+  }
+
+  for (const rawLine of rawLines) {
+    if (rawLine.includes("|")) {
+      const cells = rawLine
+        .replace(/^\s*\|/, "")
+        .replace(/\|\s*$/, "")
+        .split("|")
+        .map((c) => c.trim())
+      cells.forEach((cell, idx) => {
+        if (!tableCols[idx]) tableCols[idx] = []
+        if (cell) tableCols[idx].push(cell)
+      })
+    } else {
+      flushTable()
+      const trimmed = rawLine.trim()
+      if (trimmed) lines.push(trimmed)
+    }
+  }
+  flushTable()
 
   // Extract subject title from fallback or first header line
   let subject = fallbackTitle.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ")
@@ -147,8 +169,18 @@ export const parseQuestionsFromText = (
         continue
       }
 
+      // Extract inline trailing "Ans: B..." or "Answer: B..." on the same line as an option
+      let cleanLine = line
+      const trailingAnsMatch = line.match(
+        /\s+(?:Correct\s*)?Ans(?:wer)?\s*[:=-]\s*([A-Ha-h](?:[.)]\s*.*)?|\d+|.+)$/i,
+      )
+      if (trailingAnsMatch) {
+        currentQ.solutionLetter = trailingAnsMatch[1].trim()
+        cleanLine = line.slice(0, trailingAnsMatch.index).trim()
+      }
+
       // Check inline options like "A) Paris  B) London"
-      const inlineMatches = splitInlineOptions(line)
+      const inlineMatches = splitInlineOptions(cleanLine)
       if (inlineMatches.length >= 2) {
         for (const opt of inlineMatches) {
           addOption(currentQ, opt)
@@ -157,8 +189,8 @@ export const parseQuestionsFromText = (
       }
 
       // Single option line
-      if (optionRegex.test(line)) {
-        addOption(currentQ, line)
+      if (optionRegex.test(cleanLine)) {
+        addOption(currentQ, cleanLine)
         continue
       }
 
