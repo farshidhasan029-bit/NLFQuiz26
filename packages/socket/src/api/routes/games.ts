@@ -117,7 +117,7 @@ const routes = apiFactory
       const existing = game.players.find((p) => p.clientId === sub)
 
       if (existing) {
-        if (segment && !game.started) {
+        if (segment) {
           existing.segment = segment
         }
         return c.json({
